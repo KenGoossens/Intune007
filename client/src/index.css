@@ -2,6 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── UI mode palettes ──────────────────────────────────────────────
+   Tailwind's gray scale reads these (see tailwind.config.js), so one
+   attribute on <html> re-skins every panel. Classic values are
+   Tailwind's default grays: the classic UI renders exactly as before. */
+:root {
+  --gray-50: 249 250 251;
+  --gray-100: 243 244 246;
+  --gray-200: 229 231 235;
+  --gray-300: 209 213 219;
+  --gray-400: 156 163 175;
+  --gray-500: 107 114 128;
+  --gray-600: 75 85 99;
+  --gray-700: 55 65 81;
+  --gray-800: 31 41 55;
+  --gray-900: 17 24 39;
+  --gray-950: 3 7 18;
+}
+
+/* Night Ops: blue-black ink with the 007 gold as the only accent. */
+:root[data-ui="nightops"] {
+  --gray-50: 245 246 249;
+  --gray-100: 232 234 240;
+  --gray-200: 213 217 227;
+  --gray-300: 201 206 218;
+  --gray-400: 163 170 187;
+  --gray-500: 139 146 165;
+  --gray-600: 98 106 126;
+  --gray-700: 44 51 68;
+  --gray-800: 30 35 48;
+  --gray-900: 18 21 28;
+  --gray-950: 11 13 18;
+  color-scheme: dark;
+}
+
+:root[data-ui="nightops"] body {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+
 * {
   box-sizing: border-box;
 }
@@ -49,7 +89,7 @@ body {
   font-weight: 600;
 }
 .chat-markdown em {
-  color: #d1d5db;
+  color: rgb(var(--gray-300));
 }
 .chat-markdown ul,
 .chat-markdown ol {
@@ -85,17 +125,17 @@ body {
 .chat-markdown h1 {
   font-size: 1.3em;
   padding-bottom: 0.3em;
-  border-bottom: 1px solid #374151;
+  border-bottom: 1px solid rgb(var(--gray-700));
 }
 .chat-markdown h2 {
   font-size: 1.1em;
   padding-bottom: 0.2em;
-  border-bottom: 1px solid rgba(55, 65, 81, 0.5);
+  border-bottom: 1px solid rgb(var(--gray-700) / 0.5);
 }
 .chat-markdown h3 { font-size: 1em; color: #93c5fd; }
-.chat-markdown h4 { font-size: 0.95em; color: #9ca3af; }
+.chat-markdown h4 { font-size: 0.95em; color: rgb(var(--gray-400)); }
 .chat-markdown code {
-  background: rgba(55, 65, 81, 0.6);
+  background: rgb(var(--gray-700) / 0.6);
   color: #93c5fd;
   padding: 0.15em 0.4em;
   border-radius: 4px;
@@ -103,8 +143,8 @@ body {
   font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
 }
 .chat-markdown pre {
-  background: #111827;
-  border: 1px solid #374151;
+  background: rgb(var(--gray-900));
+  border: 1px solid rgb(var(--gray-700));
   border-radius: 8px;
   padding: 0.8em 1em;
   margin: 0.6em 0;
@@ -113,7 +153,7 @@ body {
 .chat-markdown pre code {
   background: none;
   padding: 0;
-  color: #d1d5db;
+  color: rgb(var(--gray-300));
   font-size: 0.8em;
 }
 .chat-markdown table {
@@ -121,45 +161,62 @@ body {
   border-collapse: collapse;
   margin: 0.8em 0;
   font-size: 0.82em;
-  border: 1px solid #374151;
+  border: 1px solid rgb(var(--gray-700));
   border-radius: 8px;
   overflow: hidden;
 }
 .chat-markdown thead {
-  background: rgba(55, 65, 81, 0.5);
+  background: rgb(var(--gray-700) / 0.5);
 }
 .chat-markdown th {
   text-align: left;
   padding: 0.5em 0.75em;
-  border-bottom: 2px solid #4b5563;
-  color: #e5e7eb;
+  border-bottom: 2px solid rgb(var(--gray-600));
+  color: rgb(var(--gray-200));
   font-weight: 600;
   font-size: 0.9em;
   white-space: nowrap;
 }
 .chat-markdown td {
   padding: 0.45em 0.75em;
-  border-bottom: 1px solid rgba(75, 85, 99, 0.3);
-  color: #d1d5db;
+  border-bottom: 1px solid rgb(var(--gray-600) / 0.3);
+  color: rgb(var(--gray-300));
 }
 .chat-markdown tbody tr:nth-child(even) {
-  background: rgba(55, 65, 81, 0.15);
+  background: rgb(var(--gray-700) / 0.15);
 }
 .chat-markdown tr:hover td {
-  background: rgba(55, 65, 81, 0.35);
+  background: rgb(var(--gray-700) / 0.35);
 }
 .chat-markdown blockquote {
   border-left: 3px solid #3b82f6;
   padding-left: 0.8em;
   margin: 0.6em 0;
-  color: #9ca3af;
+  color: rgb(var(--gray-400));
 }
 .chat-markdown hr {
   border: none;
-  border-top: 1px solid #374151;
+  border-top: 1px solid rgb(var(--gray-700));
   margin: 0.8em 0;
 }
 .chat-markdown a {
   color: #60a5fa;
   text-decoration: underline;
+}
+
+/* Night Ops: the agent's markdown uses gold instead of blue for accents. */
+:root[data-ui="nightops"] .chat-markdown li::marker,
+:root[data-ui="nightops"] .chat-markdown h3,
+:root[data-ui="nightops"] .chat-markdown code,
+:root[data-ui="nightops"] .chat-markdown a {
+  color: #f3cd6e;
+}
+:root[data-ui="nightops"] .chat-markdown blockquote {
+  border-left-color: #e6b33e;
+}
+
+/* Night Ops: visible keyboard focus everywhere. */
+:root[data-ui="nightops"] :focus-visible {
+  outline: 2px solid #e6b33e;
+  outline-offset: 2px;
 }

@@ -2,10 +2,17 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 /**
- * Settings store — persists panel visibility preferences in localStorage.
+ * Settings store — persists UI preferences (UI mode, panel visibility) in
+ * localStorage.
  */
 
+/** "nightops" is the redesigned shell; "classic" is the original layout. */
+export type UiMode = "classic" | "nightops";
+
 interface SettingsState {
+  /** Which shell and palette the app renders */
+  uiMode: UiMode;
+  setUiMode: (mode: UiMode) => void;
   /** Map of panelId → enabled (true/false) */
   panelVisibility: Record<string, boolean>;
   /** Toggle a specific panel */
@@ -51,6 +58,9 @@ const DEFAULT_VISIBILITY: Record<string, boolean> = {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set, get) => ({
+      uiMode: "nightops",
+      setUiMode: (mode: UiMode) => set({ uiMode: mode }),
+
       panelVisibility: { ...DEFAULT_VISIBILITY },
 
       togglePanel: (panelId: string) =>

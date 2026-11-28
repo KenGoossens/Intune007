@@ -6,6 +6,8 @@ import { create } from "zustand";
  */
 
 export type TargetPanel =
+  | "commandCenter" // Night Ops only
+  | "agent" // Night Ops only
   | "deviceCard"
   | "data"
   | "alerts"
@@ -25,7 +27,11 @@ export type TargetPanel =
   | "insights"
   | "cveMonitor"
   | "doSimulator"
-  | "configMgr";
+  | "configMgr"
+  | "tasks"
+  | "policyDiff"
+  | "baselines"
+  | "reportGenerator";
 
 export interface NavigationContext {
   /** Which panel to navigate to */
