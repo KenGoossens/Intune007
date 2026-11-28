@@ -33,8 +33,9 @@ const PANEL_INFO: { id: string; label: string; category: string }[] = [
 const CATEGORIES = ["Core", "Operations", "Insights"];
 
 export default function SettingsPanel() {
-  const { panelVisibility, togglePanel, enableAll, disableAll } =
+  const { panelVisibility, togglePanel, enableAll, disableAll, uiMode, setUiMode } =
     useSettingsStore();
+  const nightOps = uiMode === "nightops";
   const demoMode = useConfigMgrStore((s) => s.demoMode);
   const demoSimulating = useConfigMgrStore((s) => s.demoSimulating);
   const fetchDemoMode = useConfigMgrStore((s) => s.fetchDemoMode);
@@ -58,6 +59,42 @@ export default function SettingsPanel() {
         <p className="text-sm text-gray-400 mb-6">
           Toggle panels on or off to customize your navigation sidebar.
         </p>
+
+        {/* Appearance — which shell the app renders */}
+        <div className="mb-6 rounded-lg border border-gray-800 bg-gray-900/40 p-4">
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+            Appearance
+          </h3>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={nightOps}
+            onClick={() => setUiMode(nightOps ? "classic" : "nightops")}
+            className="w-full flex items-center justify-between gap-4 text-left"
+          >
+            <span>
+              <span className="block text-sm text-gray-200">
+                New interface (Night Ops)
+              </span>
+              <span className="block text-xs text-gray-500 mt-0.5">
+                {nightOps
+                  ? "Command Center home, grouped navigation, Ctrl+K jump menu and the full-page 007 Agent. Turn off to go back to the classic layout."
+                  : "You're on the classic layout. Turn on for the Command Center home, grouped navigation, Ctrl+K jump menu and the full-page 007 Agent."}
+              </span>
+            </span>
+            <div
+              className={`shrink-0 w-9 h-5 rounded-full relative transition-colors ${
+                nightOps ? "bg-brand-500" : "bg-gray-700"
+              }`}
+            >
+              <div
+                className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
+                  nightOps ? "translate-x-4" : "translate-x-0.5"
+                }`}
+              />
+            </div>
+          </button>
+        </div>
 
         {/* Integrations — server-backed settings */}
         <div className="mb-6 rounded-lg border border-gray-800 bg-gray-900/40 p-4">

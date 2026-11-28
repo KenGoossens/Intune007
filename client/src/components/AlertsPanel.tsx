@@ -341,7 +341,7 @@ function AlertCard({
   );
 }
 
-function inferDetailColumns(details: unknown[]): string[] {
+export function inferDetailColumns(details: unknown[]): string[] {
   if (!details.length) return [];
   const first = details[0] as Record<string, unknown>;
   return Object.keys(first)
@@ -354,14 +354,14 @@ function inferDetailColumns(details: unknown[]): string[] {
     .slice(0, 5);
 }
 
-function formatColumnLabel(key: string): string {
+export function formatColumnLabel(key: string): string {
   return key
     .replace(/([A-Z])/g, " $1")
     .replace(/^./, (c) => c.toUpperCase())
     .trim();
 }
 
-function formatCellValue(value: unknown): string {
+export function formatCellValue(value: unknown): string {
   if (value == null) return "—";
   if (typeof value === "string" && value.includes("T") && value.includes("Z")) {
     try {
@@ -382,7 +382,7 @@ const ALERT_DEVICE_KEYS = new Set(["deviceName", "device_name", "DeviceName", "m
 const ALERT_UPN_KEYS = new Set(["userPrincipalName", "userDisplayName", "upn"]);
 const ALERT_STATE_KEYS = new Set(["complianceState", "state"]);
 
-function renderAlertCellValue(col: string, value: unknown): React.ReactNode {
+export function renderAlertCellValue(col: string, value: unknown): React.ReactNode {
   if (value == null) return "—";
   const strVal = String(value);
 
