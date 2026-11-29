@@ -5,6 +5,7 @@
 import { Router, type Request, type Response } from "express";
 import { getGraphClient, fetchWithPagination } from "../graph/client.js";
 import { sanitizeOData, sanitizeErrorMessage } from "../security.js";
+import { queryDevices, isCacheWarm } from "../cache/deviceCache.js";
 
 const router = Router();
 const BETA = "https://graph.microsoft.com/beta";
@@ -27,6 +28,42 @@ const RICH_SELECT = [
   "notes","managementCertificateExpirationDate",
   "deviceFirmwareConfigurationInterfaceManaged",
 ].join(",");
+
+/**
+ * GET /api/device-card/find?q= — Device picker: name, serial or user that
+ * contains `q`, from the active tenant's local cache (no Graph calls).
+ * Declared before /:deviceId so "find" isn't read as a device id.
+ */
+router.get("/find", (req: Request, res: Response) => {
+  const q = String(req.query.q ?? "").trim().slice(0, 80);
+  if (q.length < 2) {
+    res.json({ items: [], cacheWarm: isCacheWarm() });
+    return;
+  }
+  try {
+    const literal = q.replace(/'/g, "''");
+    const { items } = queryDevices({
+      filter: ["deviceName", "serialNumber", "userPrincipalName"]
+        .map((f) => `contains(${f},'${literal}')`)
+        .join(" or "),
+      top: 8,
+    });
+    res.json({
+      items: items.map((d) => ({
+        id: d.id,
+        deviceName: d.deviceName,
+        userPrincipalName: d.userPrincipalName,
+        operatingSystem: d.operatingSystem,
+        model: d.model,
+        serialNumber: d.serialNumber,
+        complianceState: d.complianceState,
+      })),
+      cacheWarm: isCacheWarm(),
+    });
+  } catch (err: unknown) {
+    res.status(500).json({ error: sanitizeErrorMessage(err instanceof Error ? err.message : String(err)) });
+  }
+});
 
 /** GET /api/device-details/:deviceId — Full device card data */
 router.get("/:deviceId", async (req: Request, res: Response) => {

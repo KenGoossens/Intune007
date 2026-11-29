@@ -27,6 +27,7 @@ import ConfigMgrPanel from "../components/ConfigMgrPanel.tsx";
 import CommandCenter from "../components/nightops/CommandCenter.tsx";
 import AlertsTriage from "../components/nightops/AlertsTriage.tsx";
 import AgentWorkspace from "../components/nightops/AgentWorkspace.tsx";
+import DeviceDossier from "../components/nightops/DeviceDossier.tsx";
 import type { UiMode } from "../stores/settingsStore.ts";
 
 /** Every panel either shell can show. "commandCenter" and "agent" exist only in Night Ops. */
@@ -38,7 +39,7 @@ export type PanelId =
   | "reportGenerator" | "deviceCard" | "cveMonitor" | "doSimulator" | "configMgr"
   | "logs" | "tasks" | "insights" | "settings";
 
-/** Renders one panel. Alerts gets the master–detail triage view in Night Ops. */
+/** Renders one panel. Night Ops swaps in its own Alerts triage and Device dossier. */
 export function renderPanel(id: PanelId, mode: UiMode) {
   switch (id) {
     case "commandCenter": return mode === "nightops" ? <CommandCenter /> : <DataPanel />;
@@ -62,7 +63,7 @@ export function renderPanel(id: PanelId, mode: UiMode) {
     case "doSimulator": return <DOSimulatorPanel />;
     case "configMgr": return <ConfigMgrPanel />;
     case "reportGenerator": return <ReportGeneratorPanel />;
-    case "deviceCard": return <DeviceCardPanel />;
+    case "deviceCard": return mode === "nightops" ? <DeviceDossier /> : <DeviceCardPanel />;
     case "logs": return <LogViewerPanel />;
     case "tasks": return <TasksPanel />;
     case "insights": return <InsightsPanel />;
