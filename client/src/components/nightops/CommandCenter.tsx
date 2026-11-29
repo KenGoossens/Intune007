@@ -440,7 +440,8 @@ function ComplianceTrend({ data, range, onRange, loading }: {
   const x = (i: number) => (series.length > 1 ? (i / (series.length - 1)) * W : 0);
   const line = series.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.avg).toFixed(1)}`).join(" ");
   const ticks = [hi, hi - (hi - lo) / 3, hi - ((hi - lo) * 2) / 3, lo].map((v) => Math.round(v));
-  const labelIdx = series.length > 1 ? [0, Math.floor((series.length - 1) / 2), series.length - 1] : [];
+  // A short series would repeat the first label as the middle one.
+  const labelIdx = series.length > 1 ? [...new Set([0, Math.floor((series.length - 1) / 2), series.length - 1])] : [];
   const today = data?.current.complianceRate;
 
   return (
@@ -482,7 +483,7 @@ function ComplianceTrend({ data, range, onRange, loading }: {
         <>
           <div className="flex gap-2.5">
             <div className="h-[200px] w-[38px] -my-1.5 flex flex-col justify-between text-[11px] text-gray-500 tabular-nums text-right" aria-hidden="true">
-              {ticks.map((t) => <span key={t}>{t}%</span>)}
+              {ticks.map((t, i) => <span key={i}>{t}%</span>)}
             </div>
             <div className="flex-1 min-w-0 h-[200px]">
               <svg width="100%" height="200" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block overflow-visible"

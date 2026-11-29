@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useNavigationStore } from "../stores/navigationStore.ts";
 import { useActivityStore } from "../stores/activityStore.ts";
+import { useDeviceActions } from "../lib/deviceActions.ts";
 
 interface DeviceCard {
   identity: Record<string, unknown>;
@@ -86,79 +87,18 @@ function InfoRow({ label, value, icon }: { label: string; value: unknown; icon?:
 function DeviceActions({ deviceId, deviceName, autopilotEnrolled, serialNumber }: {
   deviceId: string; deviceName: string; autopilotEnrolled: boolean; serialNumber: string;
 }) {
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
-  const [actionResult, setActionResult] = useState<{ action: string; ok: boolean; msg: string } | null>(null);
   const navigateTo = useNavigationStore((s) => s.navigateTo);
-
-  const callAgent = async (action: string, prompt: string) => {
-    setActionLoading(action);
-    setActionResult(null);
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: prompt, history: [] }),
-      });
-      const data = await res.json();
-      setActionResult({ action, ok: !data.error, msg: (data.response || "Done").substring(0, 200) });
-    } catch {
-      setActionResult({ action, ok: false, msg: "Request failed" });
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const prepareAutopilot = async () => {
-    setActionLoading("autopilot");
-    setActionResult(null);
-    try {
-      const res = await fetch("/api/autopilot-readiness/check", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ serialNumber, deviceName }),
-      });
-      const data = await res.json();
-      const score = data.readinessScore ?? 0;
-      const checks = (data.checks || []) as Array<{ step: string; status: string; detail: string }>;
-      const failedChecks = checks.filter((c) => c.status === "fail");
-
-      if (score >= 80 && failedChecks.length === 0) {
-        setActionResult({ action: "autopilot", ok: true, msg: `Autopilot ready! Score: ${score}%. All checks passed.` });
-      } else {
-        const remRes = await fetch("/api/autopilot-readiness/remediate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ serialNumber }),
-        });
-        const remData = await remRes.json();
-        const fixed = (remData.steps || []).filter((s: { status: string }) => s.status === "fixed").length;
-        const manual = (remData.steps || []).filter((s: { status: string }) => s.status === "manual_required").length;
-
-        if (fixed > 0 && manual === 0) {
-          setActionResult({ action: "autopilot", ok: true, msg: `Autopilot prepared! ${fixed} issue(s) fixed. Score: ${remData.postCheckScore ?? score}%` });
-        } else if (fixed > 0) {
-          setActionResult({ action: "autopilot", ok: true, msg: `${fixed} fixed, ${manual} need manual action. Check Autopilot Readiness for details.` });
-        } else if (!remData.deviceFound) {
-          setActionResult({ action: "autopilot", ok: false, msg: "Device not registered in Autopilot. Use the agent to deploy a hash collector first." });
-        } else {
-          setActionResult({ action: "autopilot", ok: false, msg: `${manual} issue(s) need manual action. ${(remData.summary || "").substring(0, 100)}` });
-        }
-      }
-    } catch {
-      setActionResult({ action: "autopilot", ok: false, msg: "Autopilot check failed" });
-    } finally {
-      setActionLoading(null);
-    }
-  };
+  const { loading: actionLoading, result: actionResult, sync, restart, prepareAutopilot } =
+    useDeviceActions(deviceName, serialNumber);
 
   return (
     <div className="mt-3">
       <div className="flex flex-wrap gap-1.5">
-        <button onClick={() => callAgent("sync", `sync device ${deviceName}`)} disabled={!!actionLoading}
+        <button onClick={sync} disabled={!!actionLoading}
           className="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-medium rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-colors disabled:opacity-50">
           {actionLoading === "sync" ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Sync
         </button>
-        <button onClick={() => callAgent("restart", `restart device ${deviceName}`)} disabled={!!actionLoading}
+        <button onClick={restart} disabled={!!actionLoading}
           className="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-medium rounded-lg bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 hover:bg-yellow-500/20 transition-colors disabled:opacity-50">
           {actionLoading === "restart" ? <Loader2 size={11} className="animate-spin" /> : <RotateCcw size={11} />} Restart
         </button>
