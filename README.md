@@ -207,9 +207,22 @@ Add these **Application** permissions and grant admin consent:
 git clone https://github.com/KenGoossens/Intune007.git
 cd Intune007
 npm install
+npm run build
 ```
 
-This installs all three workspaces (client, server, shared) via npm workspaces.
+`npm install` installs all three workspaces (client, server, shared) via npm workspaces. `npm run build` then builds them in dependency order (shared → server → client).
+
+> **Important:** The `shared` package's output (`shared/dist/`) is not committed to git, so it must be built before the client can start. `npm run dev` does this automatically through a `predev` script. If you start the client another way, such as `npx vite` directly, build `shared` first. Otherwise you'll get *"Failed to resolve entry for package `@intune-agent/shared`"*.
+
+To build the workspaces one at a time instead:
+
+```bash
+npm -w shared run build
+npm -w server run build
+npm -w client run build
+```
+
+If you run the server or client individually, rebuild `shared` after pulling changes that touch `shared/src/`. `npm run dev` rebuilds it on every start.
 
 ---
 
@@ -248,13 +261,24 @@ DISABLED_TOOLS=wipe_device,retire_device
 ## Running
 
 ```bash
-# Start both server and client
+# Builds the shared package, then starts both server and client
+npm run dev
+```
+
+Quick start from a fresh clone:
+
+```bash
+npm install
+npm run build
 npm run dev
 ```
 
 Or individually:
 
 ```bash
+# Once, and after changes to shared/src/
+npm -w shared run build
+
 # Terminal 1: Start the server
 cd server && npx tsx src/index.ts
 
@@ -635,6 +659,7 @@ All icons are auto-converted to **128×128 PNG** via sharp before uploading to I
 
 | Issue | Solution |
 |---|---|
+| `Failed to resolve entry for package "@intune-agent/shared"` | The shared package hasn't been built. Run `npm -w shared run build` (or `npm run build`), then restart `npm run dev` |
 | `tsx watch` hangs on startup | Large `node_modules` causes file watcher stall — use `tsx` without `watch` instead |
 | `temperature` not supported | Some models (gpt-5.3-chat) don't support it — remove from config |
 | `max_tokens` error | Use `max_completion_tokens` instead |
