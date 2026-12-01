@@ -28,6 +28,59 @@ import os from "os";
 const execFileAsync = promisify(execFile);
 
 // ════════════════════════════════════════════════════════════════
+//  PowerShell host discovery
+// ════════════════════════════════════════════════════════════════
+
+/**
+ * PowerShell hosts to try, in order. Windows PowerShell ships with Windows,
+ * so it goes first there; everywhere else only PowerShell 7 (`pwsh`) exists.
+ * Both understand the parser API and Pester 5 that the checks below use.
+ */
+const POWERSHELL_CANDIDATES =
+  process.platform === "win32" ? ["powershell.exe", "pwsh"] : ["pwsh", "powershell"];
+
+let powerShellLookup: Promise<string | null> | undefined;
+
+function isNotFound(err: unknown): boolean {
+  const e = err as { code?: unknown; message?: unknown } | null;
+  const msg = String(e?.message ?? err);
+  return e?.code === "ENOENT" || msg.includes("ENOENT") || msg.includes("not recognized");
+}
+
+/**
+ * The first PowerShell host that actually starts, or null when none does.
+ * Probed once per process: the answer only changes when PowerShell is
+ * installed or removed, which needs a restart to pick up anyway.
+ */
+export function findPowerShell(): Promise<string | null> {
+  powerShellLookup ??= (async () => {
+    for (const candidate of POWERSHELL_CANDIDATES) {
+      try {
+        await execFileAsync(candidate, ["-NoProfile", "-NonInteractive", "-Command", "exit 0"], {
+          timeout: 15_000,
+        });
+        return candidate;
+      } catch (err: unknown) {
+        if (!isNotFound(err)) {
+          const msg = err instanceof Error ? err.message : String(err);
+          console.warn(`[ScriptValidator] ${candidate} is installed but failed to start: ${msg.substring(0, 200)}`);
+        }
+      }
+    }
+    console.warn(
+      `[ScriptValidator] No PowerShell host found (tried ${POWERSHELL_CANDIDATES.join(", ")}) — AST and Pester checks will be skipped`
+    );
+    return null;
+  })();
+  return powerShellLookup;
+}
+
+const NO_POWERSHELL = `PowerShell not found on the server (tried ${POWERSHELL_CANDIDATES.join(", ")})`;
+
+/** A check either ran and produced a value, or was skipped for a reason. */
+export type CheckOutcome<T> = { ran: true; value: T } | { ran: false; reason: string };
+
+// ════════════════════════════════════════════════════════════════
 //  Types
 // ════════════════════════════════════════════════════════════════
 
@@ -62,9 +115,13 @@ export interface PesterResult {
 
 /**
  * Parse a PowerShell script using the native PowerShell AST parser.
- * Returns an array of syntax error messages (empty = valid script).
+ * Returns the syntax error messages (empty = valid script), or a skip
+ * reason when no PowerShell host is available to parse with.
  */
-export async function validatePowerShellSyntax(script: string): Promise<string[]> {
+export async function validatePowerShellSyntax(script: string): Promise<CheckOutcome<string[]>> {
+  const shell = await findPowerShell();
+  if (!shell) return { ran: false, reason: NO_POWERSHELL };
+
   // Write script to a temp file so we can parse it without injection risk
   const tmpDir = os.tmpdir();
   const tmpFile = path.join(tmpDir, `intune007_validate_${Date.now()}.ps1`);
@@ -94,29 +151,37 @@ if ($errors.Count -gt 0) {
 }
 `;
 
-    const { stdout } = await execFileAsync("powershell.exe", [
-      "-NoProfile",
-      "-NonInteractive",
-      "-ExecutionPolicy", "Bypass",
-      "-Command", psCommand,
-    ], { timeout: 15_000 });
+    // exit 1 (syntax errors found) rejects with stdout attached, so read it
+    // from the error as well as from a clean exit.
+    let stdout: string;
+    try {
+      ({ stdout } = await execFileAsync(shell, [
+        "-NoProfile",
+        "-NonInteractive",
+        "-ExecutionPolicy", "Bypass",
+        "-Command", psCommand,
+      ], { timeout: 15_000 }));
+    } catch (err: unknown) {
+      const out = (err as { stdout?: unknown } | null)?.stdout;
+      if (typeof out !== "string" || !out.includes("ERROR:")) throw err;
+      stdout = out;
+    }
 
     const output = stdout.trim();
-    if (output === "OK") return [];
+    if (output === "OK") return { ran: true, value: [] };
 
     // Extract error lines
-    return output
-      .split("\n")
-      .map((l) => l.trim())
-      .filter((l) => l.startsWith("ERROR:"));
+    return {
+      ran: true,
+      value: output
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith("ERROR:")),
+    };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
-    // If PowerShell is unavailable, log warning but don't block
-    if (msg.includes("ENOENT") || msg.includes("not recognized")) {
-      console.warn("[ScriptValidator] PowerShell not found — skipping AST validation");
-      return [];
-    }
-    return [`AST validation failed: ${msg.substring(0, 200)}`];
+    if (isNotFound(err)) return { ran: false, reason: NO_POWERSHELL };
+    return { ran: true, value: [`AST validation failed: ${msg.substring(0, 200)}`] };
   } finally {
     try { fs.unlinkSync(tmpFile); } catch { /* ignore cleanup errors */ }
   }
@@ -135,7 +200,11 @@ export async function runPesterTests(
   detectionScript: string,
   remediationScript: string,
   displayName: string
-): Promise<PesterResult[]> {
+): Promise<CheckOutcome<PesterResult[]>> {
+  const shell = await findPowerShell();
+  if (!shell) return { ran: false, reason: NO_POWERSHELL };
+
+  const pesterMissing = `Pester 5 is not installed for ${shell} (Install-Module Pester -MinimumVersion 5.0)`;
   const tmpDir = path.join(os.tmpdir(), `intune007_pester_${Date.now()}`);
   const detectionFile = path.join(tmpDir, "Detection.ps1");
   const remediationFile = path.join(tmpDir, "Remediation.ps1");
@@ -177,41 +246,37 @@ foreach ($t in $result.Tests) {
     Message = if ($t.Result -ne 'Passed') { $t.ErrorRecord.Exception.Message } else { '' }
   }
 }
-$tests | ConvertTo-Json -Depth 3 | Out-File '${resultFile.replace(/\\/g, "\\\\").replace(/'/g, "''")}'
+ConvertTo-Json -InputObject @($tests) -Depth 3 | Out-File -Encoding utf8 '${resultFile.replace(/\\/g, "\\\\").replace(/'/g, "''")}'
 `;
 
-    await execFileAsync("powershell.exe", [
+    const { stdout } = await execFileAsync(shell, [
       "-NoProfile",
       "-NonInteractive",
       "-ExecutionPolicy", "Bypass",
       "-Command", psCommand,
     ], { timeout: 30_000 });
 
+    if (stdout.includes('"unavailable":true')) return { ran: false, reason: pesterMissing };
+
     // Read results
-    if (!fs.existsSync(resultFile)) {
-      // Check if Pester was unavailable
-      return [{ name: "Pester availability", passed: true, message: "Pester not installed — structural tests skipped" }];
-    }
+    if (!fs.existsSync(resultFile)) return { ran: false, reason: pesterMissing };
 
-    const raw = fs.readFileSync(resultFile, "utf-8").trim();
-    if (raw.includes('"unavailable":true')) {
-      return [{ name: "Pester availability", passed: true, message: "Pester not installed — structural tests skipped" }];
-    }
-
+    // Windows PowerShell writes UTF-8 with a BOM; pwsh writes it without.
+    const raw = fs.readFileSync(resultFile, "utf-8").replace(/^﻿/, "").trim();
     const parsed = JSON.parse(raw);
     const tests = Array.isArray(parsed) ? parsed : [parsed];
-    return tests.map((t: { Name: string; Passed: boolean; Message?: string }) => ({
-      name: t.Name,
-      passed: t.Passed,
-      message: t.Message || undefined,
-    }));
+    return {
+      ran: true,
+      value: tests.map((t: { Name: string; Passed: boolean; Message?: string }) => ({
+        name: t.Name,
+        passed: t.Passed,
+        message: t.Message || undefined,
+      })),
+    };
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes("ENOENT") || msg.includes("not recognized")) {
-      console.warn("[ScriptValidator] PowerShell not found — skipping Pester tests");
-      return [];
-    }
-    return [{ name: "Pester execution", passed: false, message: msg.substring(0, 200) }];
+    if (isNotFound(err)) return { ran: false, reason: NO_POWERSHELL };
+    return { ran: true, value: [{ name: "Pester execution", passed: false, message: msg.substring(0, 200) }] };
   } finally {
     // Cleanup temp files
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* ignore */ }
@@ -332,48 +397,55 @@ export async function validateScript(
   ]);
   const astDuration = Date.now() - astStart;
 
+  // Both calls share one PowerShell lookup, so they run or skip together.
+  const astSkipReason = detectionSyntax.ran === false ? detectionSyntax.reason : remediationSyntax.ran === false ? remediationSyntax.reason : null;
   const syntaxErrors = [
-    ...detectionSyntax.map((e) => `Detection: ${e}`),
-    ...remediationSyntax.map((e) => `Remediation: ${e}`),
+    ...(detectionSyntax.ran === true ? detectionSyntax.value : []).map((e) => `Detection: ${e}`),
+    ...(remediationSyntax.ran === true ? remediationSyntax.value : []).map((e) => `Remediation: ${e}`),
   ];
 
   phases.push({
     name: "PowerShell AST Validation",
-    status: syntaxErrors.length > 0 ? "failed" : "passed",
+    status: syntaxErrors.length > 0 ? "failed" : astSkipReason ? "warning" : "passed",
     duration: astDuration,
     details: syntaxErrors.length > 0
       ? `${syntaxErrors.length} syntax error(s) found`
-      : "Both scripts parse cleanly",
+      : astSkipReason
+        ? `Not run — ${astSkipReason}`
+        : "Both scripts parse cleanly",
   });
 
   // ── Phase 3: Pester Structural Tests ──
   const pesterStart = Date.now();
   let pesterResults: PesterResult[] = [];
-  if (syntaxErrors.length === 0 && allSecurityIssues.length === 0) {
-    pesterResults = await runPesterTests(
-      detectionScript,
-      remediationScript,
-      displayName
-    );
+  let pesterSkipReason: string | null = null;
+  const priorFailed = syntaxErrors.length > 0 || allSecurityIssues.length > 0;
+  if (!priorFailed) {
+    const outcome = await runPesterTests(detectionScript, remediationScript, displayName);
+    if (outcome.ran === true) pesterResults = outcome.value;
+    else pesterSkipReason = outcome.reason;
   }
   const pesterDuration = Date.now() - pesterStart;
 
   const pesterFailures = pesterResults.filter((r) => !r.passed);
-  const pesterSkipped = syntaxErrors.length > 0 || allSecurityIssues.length > 0;
 
   phases.push({
     name: "Pester Structural Tests",
-    status: pesterSkipped
+    status: priorFailed
       ? "skipped"
-      : pesterFailures.length > 0
-        ? "failed"
-        : "passed",
+      : pesterSkipReason
+        ? "warning"
+        : pesterFailures.length > 0
+          ? "failed"
+          : "passed",
     duration: pesterDuration,
-    details: pesterSkipped
+    details: priorFailed
       ? "Skipped — prior phase failed"
-      : pesterFailures.length > 0
-        ? `${pesterFailures.length}/${pesterResults.length} test(s) failed`
-        : `${pesterResults.length}/${pesterResults.length} test(s) passed`,
+      : pesterSkipReason
+        ? `Not run — ${pesterSkipReason}`
+        : pesterFailures.length > 0
+          ? `${pesterFailures.length}/${pesterResults.length} test(s) failed`
+          : `${pesterResults.length}/${pesterResults.length} test(s) passed`,
   });
 
   // ── Phase 4: User Approval Gate ──
@@ -398,8 +470,9 @@ export async function validateScript(
   if (pesterFailures.length > 0) {
     parts.push(`${pesterFailures.length} structural test failure(s)`);
   }
+  const notRun = [astSkipReason && "AST validation", !priorFailed && pesterSkipReason && "Pester tests"].filter(Boolean);
   if (valid) {
-    parts.push("All checks passed");
+    parts.push(notRun.length > 0 ? `Passed the checks that ran (not run: ${notRun.join(", ")})` : "All checks passed");
   }
 
   const summary = `Script validation (${elapsed}ms): ${parts.join(", ")}`;

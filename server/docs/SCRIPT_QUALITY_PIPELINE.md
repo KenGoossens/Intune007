@@ -104,8 +104,17 @@ Detects:
 - Missing required parameters
 - Unterminated strings
 
-**Requirements:** PowerShell 5.1+ available on the server (`powershell.exe`).
-If unavailable, this layer is skipped with a warning (graceful degradation).
+**Requirements:** a PowerShell host on the server. The validator uses the first one that starts,
+probed once per process by `findPowerShell()`:
+
+| Server OS | Order tried |
+|-----------|-------------|
+| Windows | `powershell.exe` (Windows PowerShell 5.1), then `pwsh` (PowerShell 7) |
+| Linux / macOS | `pwsh`, then `powershell` |
+
+If no host is found, this layer is **not run**. The approval card shows it as an amber
+warning ("Not run — PowerShell not found on the server …"), not as a pass, and the
+summary lists it under "not run".
 
 ### Layer 3: Pester v5 Structural Tests
 **File:** `server/src/remediation/scriptValidator.ts` — `runPesterTests()`
@@ -122,8 +131,9 @@ Auto-generates and executes a Pester v5 test suite that validates:
 Tests run in a sandboxed PowerShell session with `-NoProfile -ExecutionPolicy Bypass`.
 They validate **structure only** — they do NOT execute the remediation logic.
 
-**Requirements:** Pester v5+ installed (`Install-Module Pester -MinimumVersion 5.0`).
-If unavailable, this layer is skipped gracefully.
+**Requirements:** Pester v5+ installed for the PowerShell host in use
+(`Install-Module Pester -MinimumVersion 5.0`; Windows PowerShell and `pwsh` keep separate modules).
+If Pester or PowerShell is missing, this layer is shown as an amber "Not run" warning.
 
 ### Layer 4: User Approval Gate
 **Files:**
@@ -190,7 +200,7 @@ User asks → Agent generates → Security scan → AST validation → Pester te
 2. **No runtime sandbox** — Scripts are not executed in a sandbox before deployment.
    Pester tests validate structure only.
 3. **Pester dependency** — Layer 3 requires Pester v5+ installed on the server.
-   Without it, only AST validation runs.
-4. **PowerShell dependency** — Layers 2-3 call `powershell.exe` by name (`scriptValidator.ts`).
-   On a server without it, such as Linux with only `pwsh`, both layers are skipped with a warning.
-   Only the regex scan and the approval gate apply there.
+   Without it, only AST validation runs (the Pester phase shows as "Not run").
+4. **PowerShell dependency** — Layers 2-3 need `powershell.exe` or `pwsh` on the server
+   (see Layer 2 for the order). With neither, both layers show as "Not run", and only the
+   regex scan and the approval gate apply. Install PowerShell 7 on Linux servers to keep them.
