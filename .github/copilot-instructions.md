@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Intune007 is an AI-powered Microsoft Intune management platform. It uses a conversational AI agent with 73 tools to manage Intune via the Microsoft Graph API. The codebase is a TypeScript monorepo with three npm workspaces: `shared`, `server`, and `client`.
+Intune007 is an AI-powered Microsoft Intune management platform. It uses a conversational AI agent with 100 tools to manage Intune via the Microsoft Graph API. The codebase is a TypeScript monorepo with three npm workspaces: `shared`, `server`, and `client`.
 
 ## Tech Stack
 
@@ -13,7 +13,7 @@ Intune007 is an AI-powered Microsoft Intune management platform. It uses a conve
 | Shared | TypeScript types, tool-to-panel mappings, panel-to-tools mappings |
 | AI | Azure OpenAI (gpt-5.3-chat deployment — does NOT support `temperature` or `max_tokens`, use `max_completion_tokens`) |
 | Embedding | text-embedding-ada-002 at cognitiveservices.azure.com endpoint, API version 2023-05-15 |
-| Graph API | Primarily beta endpoints, 16 required application permissions |
+| Graph API | Primarily beta endpoints, 15 required application permissions (+ optional Application.Read.All for multi-tenant consent checks) |
 | Icons | Lucide React icons, gold 007 brand theme |
 
 ## Architecture
@@ -21,7 +21,7 @@ Intune007 is an AI-powered Microsoft Intune management platform. It uses a conve
 - **Monorepo**: npm workspaces — `shared/`, `server/`, `client/`
 - **Server port**: 3001, **Client port**: 5173
 - **Build order**: shared → server → client (`npm -w shared run build` first)
-- **Dev command**: `npm run dev` (runs concurrently)
+- **Dev command**: `npm run dev` (a `predev` script builds `shared` first, then server + client run concurrently)
 - **Server dev**: `tsx src/index.ts` (not `tsx watch` — watch hangs with large node_modules)
 
 ## Key Files
@@ -29,11 +29,13 @@ Intune007 is an AI-powered Microsoft Intune management platform. It uses a conve
 | File | Purpose |
 |------|---------|
 | `server/src/agent/agent.ts` | Agent loop with system prompt, RAG injection, learning context, 10-iteration max, 3-min timeout |
-| `server/src/agent/executor.ts` | 73 tool dispatcher with confirmation gate, OData sanitization, audit logging |
-| `server/src/agent/tools.ts` | OpenAI function-calling tool definitions (all 73) |
+| `server/src/agent/executor.ts` | 100-tool dispatcher with confirmation gate, OData sanitization, audit logging |
+| `server/src/agent/tools.ts` | OpenAI function-calling tool definitions (all 100) |
 | `server/src/security.ts` | OWASP security: OData sanitization, prompt injection defense, confirmation tokens, audit log, tool policy |
 | `server/src/config.ts` | Environment validation (dotenv) |
-| `server/src/graph/client.ts` | Graph API auth (ClientSecretCredential, lazy singleton) |
+| `server/src/graph/client.ts` | Returns the Graph client for the active tenant |
+| `server/src/graph/tenantManager.ts` | Multi-tenant Graph client factory (secret or certificate auth), tenant switching, admin-consent URL + readiness checks |
+| `server/src/routes/tenants.ts` | Tenants API: list, switch, rename, disconnect, admin-consent flow |
 | `server/src/remediation/scriptValidator.ts` | PowerShell quality pipeline: AST validation + Pester tests |
 | `server/src/remediation/deployer.ts` | Deploys scripts to Intune with validation gate and configurable signing |
 | `server/docs/SCRIPT_QUALITY_PIPELINE.md` | Full documentation of the 6-layer script quality pipeline |
@@ -44,9 +46,9 @@ Intune007 is an AI-powered Microsoft Intune management platform. It uses a conve
 | `client/src/components/ScriptApprovalCard.tsx` | User approval UI for script deployment with validation results |
 | `shared/src/types.ts` | SSE events, ChatMessage, TOOL_TO_PANEL_TYPE, PANEL_TO_TOOLS mappings |
 
-## Databases (9 SQLite, auto-created, gitignored)
+## Databases (12 SQLite, auto-created, gitignored)
 
-analytics.db, history.db, memory.db, tasks.db, learning.db, baselines.db, docs.db, cve.db, devices.db
+analytics.db, baselines.db, configmgr.db, cve.db, devices.db, docs.db, history.db, learning.db, memory.db, simulations.db, tasks.db, tenants.db
 
 ## Scaling Architecture
 
