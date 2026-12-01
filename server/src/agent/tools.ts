@@ -2103,6 +2103,66 @@ export const agentTools: ChatCompletionTool[] = [
       },
     },
   },
+
+  // ─── GPO → Settings Catalog migration ───────────────────────────
+  {
+    type: "function",
+    function: {
+      name: "list_gpo_reports",
+      description:
+        "List the Group Policy Objects (GPOs) imported into Intune's Group Policy analytics for the active tenant, with how many of each GPO's settings Intune supports. Use when the user asks which GPOs can be migrated, or before analysing or migrating GPOs. GPO export files the user attaches in chat are imported automatically and then appear here.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "analyze_gpo_migration",
+      description:
+        "Analyse one or more imported GPOs for migration to a Settings Catalog policy. Uses Microsoft's Group Policy analytics mapping, never guesses. Every GPO setting gets a status: ready (converts exactly), choose (the admin must pick an Intune option; a suggestion may exist), conflict (two GPOs set different values), blocked (can't be represented exactly; the reason says why) or unsupported (Intune has no equivalent). Report the counts and explain the choose/blocked/conflict items plainly. For picking options one by one, point the user to the Policy Migration page.",
+      parameters: {
+        type: "object",
+        properties: {
+          gpos: {
+            type: "array",
+            items: { type: "string" },
+            description: "GPO display names or report ids, from list_gpo_reports or an attachment note.",
+          },
+        },
+        required: ["gpos"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "migrate_gpo_to_settings_catalog",
+      description:
+        "Create ONE unassigned Settings Catalog policy from the ready settings of one or more imported GPOs, then read it back and verify every value. Blocked and unsupported settings are never written. Settings that need a choice are left out unless acceptSuggestions is true AND the user explicitly agreed to the suggested options. Refuses while GPOs conflict; resolve by excluding settings. Run analyze_gpo_migration first and show the user what will and won't migrate. The policy is NOT assigned; assigning is a separate step (assign_policy with policyType settingsCatalog).",
+      parameters: {
+        type: "object",
+        properties: {
+          gpos: {
+            type: "array",
+            items: { type: "string" },
+            description: "GPO display names or report ids.",
+          },
+          policyName: { type: "string", description: "Name for the new Settings Catalog policy." },
+          description: { type: "string", description: "Optional policy description." },
+          acceptSuggestions: {
+            type: "boolean",
+            description: "Use the suggested option for settings that need a choice. Only when the user agreed to those suggestions.",
+          },
+          excludeSettings: {
+            type: "array",
+            items: { type: "string" },
+            description: "GPO setting names to leave out, e.g. to resolve a conflict.",
+          },
+        },
+        required: ["gpos", "policyName"],
+      },
+    },
+  },
 ];
 
 // Inject confirmationToken into all destructive tool definitions

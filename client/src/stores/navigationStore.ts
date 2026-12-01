@@ -31,7 +31,8 @@ export type TargetPanel =
   | "tasks"
   | "policyDiff"
   | "baselines"
-  | "reportGenerator";
+  | "reportGenerator"
+  | "gpoMigration";
 
 export interface NavigationContext {
   /** Which panel to navigate to */

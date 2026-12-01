@@ -43,6 +43,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: "policies", label: "Policies", keywords: "analyzer conflicts" },
       { id: "policyBuilder", label: "Policy Builder", keywords: "create" },
+      { id: "gpoMigration", label: "Policy Migration", keywords: "gpo group policy migrate settings catalog import" },
       { id: "policyDiff", label: "Policy Diff", keywords: "compare clone" },
       { id: "baselines", label: "Config Baselines", keywords: "drift" },
       { id: "remediation", label: "Remediation", keywords: "scripts fix" },

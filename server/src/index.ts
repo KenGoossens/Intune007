@@ -35,6 +35,7 @@ import docsRouter from "./routes/docs.js";
 import cveRouter from "./routes/cve.js";
 import tenantsRouter from "./routes/tenants.js";
 import doSimulatorRouter from "./routes/doSimulator.js";
+import gpoMigrationRouter from "./routes/gpoMigration.js";
 import configMgrRouter from "./routes/configmgr.js";
 import { alertScheduler } from "./alerts/scheduler.js";
 import { startTaskScheduler } from "./scheduler/taskScheduler.js";
@@ -83,7 +84,10 @@ const chatLimiter = rateLimit({
   message: { error: "Too many chat requests. Please wait a moment." },
 });
 
-// Body parsing with size limit
+// Body parsing with size limit. GPO exports are uploaded as base64 JSON and
+// can be several MB, so that one route gets its own limit; it must be
+// registered first, because the global parser rejects anything over 1 MB.
+app.use("/api/gpo-migration/import", express.json({ limit: "21mb" }));
 app.use(express.json({ limit: "1mb" }));
 app.use(validateBodySize(50));
 
@@ -123,6 +127,7 @@ app.use("/api/cve", cveRouter);
 app.use("/api/tenants", tenantsRouter);
 app.use("/api/do-simulator", doSimulatorRouter);
 app.use("/api/configmgr", configMgrRouter);
+app.use("/api/gpo-migration", gpoMigrationRouter);
 
 // Health check
 app.get("/api/health", (_req, res) => {

@@ -179,6 +179,7 @@ export const DESTRUCTIVE_TOOLS = new Set([
   "add_configmgr_collection_member",
   "import_configmgr_machine_entry",
   "install_configmgr_client",
+  "migrate_gpo_to_settings_catalog",
 ]);
 
 /** Tools that are read-only and safe */
@@ -221,6 +222,8 @@ export const READONLY_TOOLS = new Set([
   "run_compliance_forecast",
   "generate_report",
   "run_troubleshooter",
+  "list_gpo_reports",
+  "analyze_gpo_migration",
 ]);
 
 /**

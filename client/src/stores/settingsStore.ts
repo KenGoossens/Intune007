@@ -53,6 +53,7 @@ const DEFAULT_VISIBILITY: Record<string, boolean> = {
   analytics: true,
   doSimulator: true,
   configMgr: true,
+  gpoMigration: true,
 };
 
 export const useSettingsStore = create<SettingsState>()(

@@ -30,6 +30,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "policies",           label: "Policies",            section: "operations" },
   { id: "policyBuilder",      label: "Policy Builder",      section: "operations" },
   { id: "policyDiff",         label: "Policy Diff",         section: "operations" },
+  { id: "gpoMigration",       label: "Policy Migration",    section: "operations" },
   { id: "remediation",        label: "Remediation",         section: "operations" },
   { id: "troubleshooter",     label: "Troubleshooter",      section: "operations" },
   { id: "doSimulator",        label: "DO Simulator",        section: "operations" },

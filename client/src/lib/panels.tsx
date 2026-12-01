@@ -24,6 +24,7 @@ import CVEMonitorPanel from "../components/CVEMonitorPanel.tsx";
 import SettingsPanel from "../components/SettingsPanel.tsx";
 import DOSimulatorPanel from "../components/DOSimulatorPanel.tsx";
 import ConfigMgrPanel from "../components/ConfigMgrPanel.tsx";
+import GpoMigrationPanel from "../components/GpoMigrationPanel.tsx";
 import CommandCenter from "../components/nightops/CommandCenter.tsx";
 import AlertsTriage from "../components/nightops/AlertsTriage.tsx";
 import AgentWorkspace from "../components/nightops/AgentWorkspace.tsx";
@@ -37,7 +38,7 @@ export type PanelId =
   | "policyDiff" | "riskScores" | "troubleshooter" | "forecast" | "queryBuilder"
   | "appHealth" | "autopilotReadiness" | "baselines" | "timeline" | "securityPosture"
   | "reportGenerator" | "deviceCard" | "cveMonitor" | "doSimulator" | "configMgr"
-  | "logs" | "tasks" | "insights" | "settings";
+  | "logs" | "tasks" | "insights" | "settings" | "gpoMigration";
 
 /** Renders one panel. Night Ops swaps in its own Alerts triage and Device dossier. */
 export function renderPanel(id: PanelId, mode: UiMode) {
@@ -62,6 +63,7 @@ export function renderPanel(id: PanelId, mode: UiMode) {
     case "cveMonitor": return <CVEMonitorPanel />;
     case "doSimulator": return <DOSimulatorPanel />;
     case "configMgr": return <ConfigMgrPanel />;
+    case "gpoMigration": return <GpoMigrationPanel />;
     case "reportGenerator": return <ReportGeneratorPanel />;
     case "deviceCard": return mode === "nightops" ? <DeviceDossier /> : <DeviceCardPanel />;
     case "logs": return <LogViewerPanel />;
