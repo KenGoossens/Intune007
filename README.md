@@ -1,6 +1,6 @@
 # Intune007 — License to Manage!
 
-**AI-powered Microsoft Intune management platform** with a conversational agent, 95 tools, 25 interactive UI panels, ConfigMgr co-management, a Delivery Optimization simulator, RAG-powered documentation search, 24/7 CVE vulnerability monitoring, OWASP-hardened security with destructive action confirmation gates, and full Microsoft Graph API integration.
+**AI-powered Microsoft Intune management platform** with a conversational agent, 100 tools, 25 interactive UI panels, ConfigMgr co-management, a Delivery Optimization simulator, RAG-powered documentation search, 24/7 CVE vulnerability monitoring, OWASP-hardened security with destructive action confirmation gates, and full Microsoft Graph API integration.
 
 ---
 
@@ -25,20 +25,23 @@
 - [Self-Improving Agent](#self-improving-agent)
 - [RAG Documentation Engine](#rag-documentation-engine)
 - [Cross-Panel Interactivity](#cross-panel-interactivity)
+- [Multi-Tenant Setup](#multi-tenant-setup)
+- [App Icon Sources](#app-icon-sources)
 - [Troubleshooting](#troubleshooting)
+- [License](#license)
 
 ---
 
 ## Overview
 
-Intune007 is a full-stack application that connects to Microsoft Intune via the Microsoft Graph API. IT administrators interact through either a **conversational AI agent** (right-docked chat panel) or **31 dedicated dashboard panels** — all fully interactive and interconnected. The agent is powered by comprehensive Intune domain knowledge and RAG-based documentation search from learn.microsoft.com.
+Intune007 is a full-stack application that connects to Microsoft Intune via the Microsoft Graph API. IT administrators interact through either a **conversational AI agent** (right-docked chat panel) or **25 dedicated dashboard panels** — all fully interactive and interconnected. The agent is powered by comprehensive Intune domain knowledge and RAG-based documentation search from learn.microsoft.com.
 
 **Key stats:**
-- 95 agent tools (device management, compliance, apps, security, Autopilot, remediation, CVE monitoring, ASR policies, ConfigMgr co-management and site operations)
+- 100 agent tools (device management, compliance, apps, security, Autopilot, remediation, CVE monitoring, ASR policies, ConfigMgr co-management and site operations, Delivery Optimization simulation, multi-tenant switching)
 - 25 UI panels with cross-panel navigation, drill-down, and auto-execution
 - 31 API routes
 - 12 SQLite databases (analytics, baselines, configmgr, cve, devices, docs, history, learning, memory, simulations, tasks, tenants)
-- 153 TypeScript source files
+- 158 TypeScript source files
 - ConfigMgr co-management: hybrid device visibility, collections, deployments, client actions, CMPivot
 - Delivery Optimization simulator: model bandwidth/peer-caching impact before rolling out content policies
 - AI chat follow-up suggestions: contextual next-question chips after each agent response
@@ -63,7 +66,7 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 │              │     │  └────┬─────┘  └───────────┘  └─────────────┘  │────▶│  Azure OpenAI     │
 │  25 Panels   │     │       │                                         │     └───────────────────┘
 │  + Agent Chat│     │  ┌────▼─────┐  ┌───────────┐  ┌─────────────┐  │
-│              │     │  │ 95 Tools │  │  SQLite   │  │  Learning   │  │     ┌───────────────────┐
+│              │     │  │100 Tools │  │  SQLite   │  │  Learning   │  │     ┌───────────────────┐
 │              │     │  └──────────┘  │  (12 DBs) │  │  Engine     │  │     │  SQLite (local)   │
 └──────────────┘     └─────────────────┴───────────┴──┴─────────────┴──┘     │  12 DBs: analytics,│
                                                                              │  baselines,       │
@@ -81,7 +84,7 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 | **Client** | React 18, Vite, Tailwind CSS, Zustand (with localStorage persistence) |
 | **Server** | Express, TypeScript (tsx watch), Azure OpenAI SDK, better-sqlite3 |
 | **Shared** | TypeScript types, tool title mappings (npm workspace) |
-| **AI** | Azure OpenAI (`gpt-5.3-chat`, or GPT-4o+), function calling with 95 tools |
+| **AI** | Azure OpenAI (`gpt-5.3-chat`, or GPT-4o+), function calling with 100 tools |
 | **Data** | Microsoft Graph API (beta), ConfigMgr AdminService, 12 SQLite databases (auto-created) |
 | **Security** | Helmet, express-rate-limit, OData sanitization, prompt injection defense, PowerShell script scanning, destructive action confirmation gate, structured audit logging, server-side tool policy |
 | **RAG** | Documentation search: 45+ learn.microsoft.com pages indexed with Azure OpenAI embeddings |
@@ -109,7 +112,7 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 | **Policies** | Policy Analyzer with health score (0-100), clickable severity filtering (Critical/Warning/Info/Good), affected items drill-down, action buttons (Remediate, Build Policy, Troubleshoot, View Posture). Stats link to their respective panels. |
 | **Policy Builder** | Describe a policy in plain English → AI generates valid Intune policy JSON with 8 security benchmark overlays (CIS L1/L2, NIST, ISO 27001, HIPAA, Essential Eight, Zero Trust, STIG). Deploy to Intune with one click. |
 | **Policy Diff** | Compare two policy configurations side-by-side. |
-| **Remediation** | AI-generated PowerShell Proactive Remediation scripts (detection + remediation). Quick templates for common fixes. Deploy to Intune directly. Scripts scanned for 15 dangerous patterns before deployment. **Existing scripts: expand to view code, inline editing with live save back to Intune, delete from Intune with confirmation.** |
+| **Remediation** | AI-generated PowerShell Proactive Remediation scripts (detection + remediation). Quick templates for common fixes. Deploy to Intune directly. Scripts scanned for 16 dangerous patterns before deployment. **Existing scripts: expand to view code, inline editing with live save back to Intune, delete from Intune with confirmation.** |
 | **Troubleshooter** | 7-step automated diagnostic with SSE streaming: resolve device → compliance → config profiles → app installs → group membership → sync status → AI root cause analysis. Auto-executes when navigated to with a device name. |
 | **Logs** | Intune audit logs, Azure AD sign-in logs, directory audit logs with filtering and export. |
 
@@ -135,7 +138,7 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 
 | Capability | Details |
 |---|---|
-| **95 Function-calling tools** | Full Intune management: devices, apps, policies, groups, security, Autopilot, remediation, reporting, ConfigMgr co-management, Delivery Optimization simulation |
+| **100 Function-calling tools** | Full Intune management: devices, apps, policies, groups, security, Autopilot, remediation, reporting, ConfigMgr co-management, Delivery Optimization simulation |
 | **RAG documentation search** | 45+ learn.microsoft.com pages indexed with embeddings, relevant docs injected into agent context per query |
 | **Deep Intune expertise** | 120+ lines of domain knowledge covering 15 areas: licensing, enrollment, compliance, Autopilot, Conditional Access, troubleshooting, Graph API, error codes |
 | **Auto-panel navigation** | When agent calls a tool with a visual panel (timeline, troubleshooter, device card, etc.), the UI auto-navigates to show both text AND visual output |
@@ -146,6 +149,7 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 | **App management** | Search/fix/refresh app icons (7 sources with PNG conversion via sharp), remove apps (assignments cleared first), bulk rename apps (find-and-replace across all app names), scan for missing icons |
 | **Sync-then-reboot** | Restart command sends a sync first so the device picks up the reboot immediately |
 | **Follow-up suggestions** | After each agent response, contextual next-question chips are suggested so admins can drill deeper without typing |
+| **Multi-tenant** | Connect additional tenants through admin consent from the sidebar tenant switcher. Ask about a tenant by name ("devices in Contoso") and the agent switches to it automatically. See [Multi-Tenant Setup](#multi-tenant-setup). |
 
 ---
 
@@ -172,8 +176,8 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 
 1. Go to **Azure Portal → Microsoft Entra ID → App registrations → New registration**
 2. Name: `Intune007`
-3. Supported account types: **Single tenant**
-4. Create a **client secret** (Certificates & secrets → New client secret)
+3. Supported account types: **Single tenant** if you'll only manage one tenant. Choose **Multiple organizations (multi-tenant)** if you want to connect other tenants from the UI later (see [Multi-Tenant Setup](#multi-tenant-setup)).
+4. Create a **client secret** (Certificates & secrets → New client secret), or upload a **certificate** (preferred for production)
 
 ### 3. API Permissions
 
@@ -196,6 +200,7 @@ Add these **Application** permissions and grant admin consent:
 | `BitlockerKey.ReadBasic.All` | Application | BitLocker recovery key metadata |
 | `Policy.Read.All` | Application | Conditional Access policies (read) |
 | `Policy.ReadWrite.ConditionalAccess` | Application | Conditional Access policy updates |
+| `Application.Read.All` | Application | *Optional.* Lets the server check its own app registration before a multi-tenant connect (multi-tenant audience, redirect URI). Without it, those checks are skipped. |
 
 > **Important:** After adding permissions, click **"Grant admin consent for [your tenant]"** — permissions won't work without admin consent.
 
@@ -207,15 +212,34 @@ Add these **Application** permissions and grant admin consent:
 git clone https://github.com/KenGoossens/Intune007.git
 cd Intune007
 npm install
+npm run build
 ```
 
-This installs all three workspaces (client, server, shared) via npm workspaces.
+`npm install` installs all three workspaces (client, server, shared) via npm workspaces. `npm run build` then builds them in dependency order (shared → server → client).
+
+> **Important:** The `shared` package's output (`shared/dist/`) is not committed to git, so it must be built before the client can start. `npm run dev` does this automatically through a `predev` script. If you start the client another way, such as `npx vite` directly, build `shared` first. Otherwise you'll get *"Failed to resolve entry for package `@intune-agent/shared`"*.
+
+To build the workspaces one at a time instead:
+
+```bash
+npm -w shared run build
+npm -w server run build
+npm -w client run build
+```
+
+If you run the server or client individually, rebuild `shared` after pulling changes that touch `shared/src/`. `npm run dev` rebuilds it on every start.
 
 ---
 
 ## Configuration
 
-Create `server/.env`:
+Copy the template and fill in your values:
+
+```bash
+cp server/.env.example server/.env
+```
+
+`server/.env` supports these variables:
 
 ```env
 # Azure OpenAI
@@ -224,14 +248,19 @@ AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
 AZURE_OPENAI_DEPLOYMENT=gpt-4o
 AZURE_OPENAI_API_VERSION=2024-10-01-preview
 
-# Azure AD / Microsoft Graph
+# Azure AD / Microsoft Graph (primary tenant)
 AZURE_TENANT_ID=your-tenant-id
 AZURE_CLIENT_ID=your-client-id
+# Authenticate with EITHER a client secret OR a certificate (certificate wins if both are set)
 AZURE_CLIENT_SECRET=your-client-secret
+# AZURE_CLIENT_CERT_PATH=./certs/intune007.pem   # .pem or .pfx containing the private key
+# AZURE_CLIENT_CERT_PASSWORD=
 
 # Optional
 CORS_ORIGIN=http://localhost:5173
 PORT=3001
+# Public base URL used to build the admin-consent redirect URI for multi-tenant connect
+# APP_BASE_URL=http://localhost:3001
 
 # RAG Documentation (optional — enables doc search)
 AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-ada-002
@@ -241,20 +270,51 @@ AZURE_OPENAI_EMBEDDING_API_VERSION=2023-05-15
 
 # Optional: Server-side tool policy (disable dangerous tools)
 DISABLED_TOOLS=wipe_device,retire_device
+
+# Optional: Remediation script deployment
+# ENFORCE_SCRIPT_SIGNING=false    # true = Intune only runs scripts signed by a trusted publisher
+# SKIP_SCRIPT_VALIDATION=false    # true = skip the AST + Pester validation pipeline (not recommended)
+
+# Optional: reverse proxy IP to trust for X-Forwarded-For (rate limiting behind nginx etc.)
+# TRUSTED_PROXY_IP=
+
+# Optional: ConfigMgr AdminService. The ConfigMgr site tools stay inactive unless the URL is set.
+# You can also set up the connection in the UI (Config Manager panel → connection wizard).
+# CONFIGMGR_ADMINSERVICE_URL=https://smsprovider.contoso.com/AdminService
+# CONFIGMGR_AUTH_MODE=azuread              # azuread (CMG + Entra, default) | bearer | none
+# CONFIGMGR_ADMINSERVICE_RESOURCE=         # azuread: App ID URI of the CMG server app
+# CONFIGMGR_TENANT_ID=                     # azuread: defaults to AZURE_TENANT_ID
+# CONFIGMGR_CLIENT_ID=                     # azuread: defaults to AZURE_CLIENT_ID
+# CONFIGMGR_CLIENT_SECRET=                 # azuread: defaults to AZURE_CLIENT_SECRET
+# CONFIGMGR_BEARER_TOKEN=                  # bearer: static token (testing)
+# CONFIGMGR_ALLOW_INSECURE_TLS=false       # allow self-signed certs on the SMS Provider
 ```
+
+Connected tenants are stored in `tenants.db` and managed from the UI. See [Multi-Tenant Setup](#multi-tenant-setup).
 
 ---
 
 ## Running
 
 ```bash
-# Start both server and client
+# Builds the shared package, then starts both server and client
+npm run dev
+```
+
+Quick start from a fresh clone:
+
+```bash
+npm install
+npm run build
 npm run dev
 ```
 
 Or individually:
 
 ```bash
+# Once, and after changes to shared/src/
+npm -w shared run build
+
 # Terminal 1: Start the server
 cd server && npx tsx src/index.ts
 
@@ -278,14 +338,15 @@ Intune007/
 ├── client/                         # React frontend
 │   └── src/
 │       ├── App.tsx                 # Layout: left nav + panels + right-docked agent
-│       ├── components/             # 29 UI panel components
+│       ├── components/             # 37 UI components (28 panels)
 │       │   ├── ChatPanel.tsx       # AI agent chat with thumbs up/down feedback
 │       │   ├── DataPanel.tsx       # Interactive query result cards
 │       │   ├── DeviceCardPanel.tsx # Rich device card with action bar
 │       │   ├── DrillLinks.tsx      # 8 reusable cross-panel navigation links
 │       │   ├── SettingsPanel.tsx   # Per-panel toggle settings with persist
 │       │   ├── GenericTable.tsx    # Smart table: auto-detects clickable data types
-│       │   └── ...27 more panels
+│       │   ├── TenantSwitcher.tsx  # Connect, rename, switch, and disconnect tenants
+│       │   └── ...30 more components
 │       ├── hooks/useAgentStream.ts
 │       ├── lib/followUpSuggestions.ts # Contextual next-question chips after agent replies
 │       └── stores/                 # Zustand state (chatStore, navigationStore, configMgrStore, doSimulatorStore, ...)
@@ -295,17 +356,18 @@ Intune007/
 │       ├── security.ts             # OWASP security: sanitization, validation, scanning, confirmation gate, audit log
 │       ├── agent/
 │       │   ├── agent.ts            # Agent loop with tool name confidentiality, 3-min timeout
-│       │   ├── executor.ts         # 90 tool dispatcher with confirmation gate + audit logging
+│       │   ├── executor.ts         # 100-tool dispatcher with confirmation gate + audit logging
 │       │   ├── tools.ts            # Tool definitions
 │       │   ├── memory.ts           # Persistent agent memory (SQLite)
 │       │   └── learningEngine.ts   # Self-improving learning loop (SQLite)
-│       ├── graph/                  # 19 Microsoft Graph API modules
+│       ├── graph/                  # 19 Microsoft Graph API modules (incl. tenantManager.ts)
 │       │   ├── appIcons.ts         # Icon search (7 sources) + sharp PNG conversion
 │       │   ├── appManagement.ts    # Remove, rename, bulk rename apps
 │       │   └── ...17 more modules
 │       ├── autopilot/              # Onboarding, remediation, hash collection
 │       ├── configmgr/              # ConfigMgr AdminService client, co-management, connection store
 │       ├── doSimulator/            # Delivery Optimization simulation engine, tenant analyzer, profile builder
+│       ├── tenants/                # Connected-tenant store (tenants.db)
 │       ├── routes/                 # 31 Express API routes
 │       └── ...engines (analytics, alerts, forecast, baselines, troubleshooter, etc.)
 └── shared/                         # Shared TypeScript types + tool title maps
@@ -313,7 +375,7 @@ Intune007/
 
 ---
 
-## Agent Tools Reference (95 tools)
+## Agent Tools Reference (100 tools)
 
 ### Devices (6)
 Managed devices, device details, device card (50+ fields), device timeline, threat summary, risk scores
@@ -327,8 +389,8 @@ Mobile apps, install status, detected apps, managed app states, app health, scan
 ### Compliance (6)
 Compliance policies, create policy, assign policy, compliance status, compliance trend, compliance forecast
 
-### Configuration (3)
-Device configurations, configuration states, manage config baselines
+### Configuration (5)
+Device configurations, configuration states, manage config baselines, policies assigned to a device, policies assigned to a group
 
 ### Conditional Access (2)
 View CA policies, update CA policies
@@ -336,8 +398,8 @@ View CA policies, update CA policies
 ### Autopilot (8)
 Autopilot devices, profiles, readiness check, onboard device, collection script, deploy hash collector, process collected hashes, ingest CSV
 
-### Security (3)
-Security alerts, BitLocker keys, security posture
+### Security (4)
+Security alerts, BitLocker keys, security posture, create Attack Surface Reduction (ASR) policy (Settings Catalog)
 
 ### Groups (4)
 List groups, group members, create group, add member
@@ -366,14 +428,14 @@ Generate report, run troubleshooter
 ### CVE Monitoring (4)
 Get CVE status, get CVE list (filtered), scan for new CVEs, update CVE status (reviewed/remediated/dismissed)
 
-### ConfigMgr Co-management
-Site summary, hybrid device list, co-management eligibility, AdminService health/status, collections, deployments, applications, remote client actions, CMPivot queries, connection management
+### ConfigMgr Co-management (15)
+Co-management summary, co-managed (hybrid) devices, co-management eligibility, connection status, client health, ConfigMgr device card, collections, collection members, deployments, deployment status, applications, application detail, remote client actions, CMPivot queries, install the ConfigMgr client
 
 ### ConfigMgr Site Operations (4)
 Device count, collection membership for one or more devices, add a device to a collection as a direct membership rule, prestage a computer by MAC address for OS Deployment. The two write operations require a confirmation token.
 
-### Delivery Optimization Simulator
-Run simulation, list/fetch/delete saved runs, prefill from tenant data, per-run profile generation, CSV site import
+### Delivery Optimization Simulator (5)
+Create simulation, list saved simulations, analyze a simulation, analyze the current tenant for DO readiness, generate an Intune DO profile from a run
 
 ---
 
@@ -433,6 +495,20 @@ Run simulation, list/fetch/delete saved runs, prefill from tenant data, per-run 
 | GET | `/api/configmgr/applications` | ConfigMgr applications |
 | POST | `/api/configmgr/client-action` | Trigger remote client action |
 | POST | `/api/configmgr/cmpivot` | Run a CMPivot query |
+| GET | `/api/configmgr/collections/:collectionId/members` | Members of a ConfigMgr collection |
+| GET | `/api/configmgr/deployments/:assignmentId/status` | Deployment status |
+| GET | `/api/configmgr/applications/:ciId` | Application detail |
+| GET | `/api/configmgr/devices/:deviceName` | ConfigMgr device card |
+| GET | `/api/configmgr/devices/:deviceName/collections` | Collections a device belongs to |
+| GET | `/api/configmgr/adminservice-status` | AdminService connector state |
+| GET/POST | `/api/configmgr/demo-mode` | Read or toggle simulated ConfigMgr site data |
+| GET | `/api/tenants` | List connected tenants |
+| GET/POST | `/api/tenants/active` | Get or switch the active tenant |
+| POST | `/api/tenants` | Register a tenant that has already consented (recovery path) |
+| PATCH | `/api/tenants/:tenantId` | Set or clear a tenant's friendly name |
+| DELETE | `/api/tenants/:tenantId` | Disconnect a tenant |
+| GET | `/api/tenants/consent-url` | Build the admin-consent URL (checks app registration readiness first) |
+| GET | `/api/tenants/consent-callback` | Admin-consent redirect target |
 | POST | `/api/do-simulator/run` | Run a Delivery Optimization simulation |
 | GET | `/api/do-simulator` | List saved simulation runs |
 | GET/DELETE | `/api/do-simulator/:id` | Fetch or delete a simulation run |
@@ -546,69 +622,54 @@ The agent has access to official Microsoft Intune documentation via a Retrieval-
 
 ## Multi-Tenant Setup
 
-Intune007 supports managing **multiple Intune tenants** from a single instance. Each tenant needs its own Entra ID app registration.
+Intune007 can manage **multiple Intune tenants** from a single instance. It uses **one multi-tenant app registration** in your primary tenant. Each additional tenant is connected by having its admin grant consent to that app. You don't need a separate app registration or secret per tenant.
 
-### Step 1: Create App Registration Per Tenant
+### Step 1: Make the App Registration Multi-Tenant
 
-For **each tenant** you want to manage:
+In your primary tenant's app registration (see [Azure Setup](#azure-setup)):
 
-1. Sign into **Azure Portal** as an admin of that tenant
-2. Go to **Microsoft Entra ID → App registrations → New registration**
-3. Name: `Intune007` (or `Intune007 - [Tenant Name]`)
-4. Supported account types: **Single tenant**
-5. Click **Register**
-6. Note the **Application (client) ID** and **Directory (tenant) ID**
-7. Go to **Certificates & secrets → New client secret** → copy the secret value
-8. Go to **API permissions** → Add all 16 permissions from the [API Permissions](#3-api-permissions) table
-9. Click **Grant admin consent for [tenant]**
+1. **Authentication → Supported account types:** choose **Accounts in any organizational directory (Multiple organizations)**
+2. **Authentication → Add a platform → Web:** add the redirect URI `{APP_BASE_URL}/api/tenants/consent-callback`
+   - Dev: `http://localhost:3001/api/tenants/consent-callback`
+   - Prod: set `APP_BASE_URL` in `server/.env` to your public HTTPS URL and register that URL instead
+3. **API permissions:** add the permissions from the [API Permissions](#3-api-permissions) table. These are the permissions each connected tenant's admin will consent to.
 
-> **Important:** Each tenant gets its own `clientId` + `clientSecret`. The app registration must be created IN that tenant — you can't reuse the app registration from your primary tenant.
+The primary tenant itself comes from `AZURE_TENANT_ID` / `AZURE_CLIENT_ID` plus a secret or certificate in `server/.env`. It's added to the tenant list automatically on first run.
 
-### Step 2: Configure Primary Tenant
+### Step 2: Connect a Tenant
 
-Your primary tenant is configured via the standard `.env` variables:
+1. In the left sidebar, open the **tenant switcher** (under the Intune007 logo) and choose **Connect tenant…**
+2. Optionally enter the target **tenant ID or domain** (e.g. `contoso.onmicrosoft.com`) and a **friendly name**. Leave the tenant blank to pick it at sign-in.
+3. A popup opens the Entra admin-consent page. A **Global Admin of the target tenant** signs in and grants consent.
+4. The popup closes and the tenant appears in the list, stored in `tenants.db`
 
-```env
-AZURE_TENANT_ID=primary-tenant-id
-AZURE_CLIENT_ID=primary-client-id
-AZURE_CLIENT_SECRET=primary-client-secret
-```
+Before opening the popup, the server checks that the app registration is multi-tenant and that the redirect URI is registered. If either is missing, it tells you what to fix. This check needs the optional `Application.Read.All` permission.
 
-### Step 3: Add Additional Tenants
+If the popup closes without reporting back (redirect blocked, window closed early, server restarted) and you entered a tenant ID or domain, the app confirms consent directly with that tenant's directory and registers it. No second consent is needed.
 
-Add additional tenants via the `AZURE_TENANTS` environment variable in `.env`:
+### Step 3: Use Multi-Tenant
 
-```env
-AZURE_TENANTS=[{"tenantId":"second-tenant-id","clientId":"second-client-id","clientSecret":"second-client-secret","label":"Client A"},{"tenantId":"third-tenant-id","clientId":"third-client-id","clientSecret":"third-client-secret","label":"Client B"}]
-```
-
-Each tenant object requires:
-
-| Field | Description |
-|---|---|
-| `tenantId` | Azure AD / Entra ID tenant ID (GUID) |
-| `clientId` | App registration client ID from that tenant |
-| `clientSecret` | Client secret from that tenant's app registration |
-| `label` | Display name (shown in UI and agent responses) |
-
-### Step 4: Use Multi-Tenant
+**Via the UI:** use the tenant switcher to switch, rename (friendly name), or disconnect tenants.
 
 **Via the agent:**
-- *"List my tenants"* → shows all configured tenants with active marker
-- *"Switch to Client A"* → all subsequent queries use Client A's tenant
+- *"List my tenants"* shows all connected tenants and marks the active one
+- *"How many devices in Contoso?"*: the agent switches to the named tenant (by friendly name, directory name, or ID) and runs the query
 
 **How it works:**
-- All Graph API calls use the **active tenant's** credentials
-- Tenant switching is instant (no restart needed)
-- Each tenant's Graph client is cached after first use
-- All tools, panels, and features work with whichever tenant is active
+- All Graph API calls use the **active tenant**. The selection persists across restarts.
+- Switching is instant (no restart). Each tenant's Graph client is cached after first use.
+- The device cache is per tenant. Switching to a tenant for the first time warms its cache in the background.
+- All tools, panels, and features work with whichever tenant is active.
+
+> **Upgrading from the `AZURE_TENANTS` env var:** tenants listed in the legacy `AZURE_TENANTS` JSON are imported into `tenants.db` on first launch. After that, manage them in the UI. Per-tenant `clientId`/`clientSecret` values are no longer used. Every tenant authenticates through the shared multi-tenant app.
 
 ### Security Notes
 
-- Each tenant's credentials are isolated — switching tenants uses a separate `ClientSecretCredential`
-- The `.env` file containing all secrets is gitignored
-- Consider using Azure Key Vault for production deployments instead of environment variables
-- Each tenant's app registration should have the minimum required permissions
+- Every tenant uses the same app credentials (secret or certificate). Prefer a **certificate** (`AZURE_CLIENT_CERT_PATH`) in production.
+- The consent flow uses a single-use CSRF state token that expires after 10 minutes
+- `server/.env` and `tenants.db` are gitignored
+- Consider Azure Key Vault for production secrets instead of environment variables
+- Grant only the permissions you need. Every connected tenant consents to the same set.
 
 ---
 
@@ -635,6 +696,7 @@ All icons are auto-converted to **128×128 PNG** via sharp before uploading to I
 
 | Issue | Solution |
 |---|---|
+| `Failed to resolve entry for package "@intune-agent/shared"` | The shared package hasn't been built. Run `npm -w shared run build` (or `npm run build`), then restart `npm run dev` |
 | `tsx watch` hangs on startup | Large `node_modules` causes file watcher stall — use `tsx` without `watch` instead |
 | `temperature` not supported | Some models (gpt-5.3-chat) don't support it — remove from config |
 | `max_tokens` error | Use `max_completion_tokens` instead |
