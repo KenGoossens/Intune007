@@ -6,6 +6,7 @@
 
 ## Table of Contents
 
+- [Screenshots](#screenshots)
 - [Overview](#overview)
 - [Architecture](#architecture)
 - [Features](#features)
@@ -29,6 +30,36 @@
 - [App Icon Sources](#app-icon-sources)
 - [Troubleshooting](#troubleshooting)
 - [License](#license)
+
+---
+
+## Screenshots
+
+*The screenshots use mock data: a fictional 248-device Contoso fleet.*
+
+![Command Center: fleet readiness, KPI tiles, compliance trend and the priority queue](screenshots/command-center.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/agent-workspace.png" alt="007 Agent answering which devices are non-compliant and why"><br><b>007 Agent</b>: ask questions in plain language and get answers built from live Graph data</td>
+    <td width="50%"><img src="screenshots/device-dossier.png" alt="Device dossier with health ring, security checks, hardware, timeline and apps"><br><b>Device dossier</b>: security, hardware, apps, policies and history on one page</td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/alerts-triage.png" alt="Alerts triage with a critical alert selected and its affected devices"><br><b>Alerts triage</b>: affected items, CSV export, and one click to investigate or draft a fix</td>
+    <td><img src="screenshots/remediation.png" alt="Generated BitLocker remediation script with the quality validation pipeline passed"><br><b>Remediation</b>: generated scripts go through security, syntax and Pester checks before you approve them</td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/security-posture.png" alt="Security posture with compliance, encryption and stale device breakdown"><br><b>Security Posture</b>: compliance, encryption and stale devices with trends</td>
+    <td><img src="screenshots/cve-monitor.png" alt="CVE Monitor listing exploited and critical CVEs with affected device counts"><br><b>CVE Monitor</b>: NVD and CISA KEV vulnerabilities matched to your fleet</td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/app-health.png" alt="App deployment health with deployment rates per app"><br><b>App Health</b>: deployment rates with real app icons</td>
+    <td><img src="screenshots/do-simulator.png" alt="Delivery Optimization simulator results with bandwidth model and per-site recommendations"><br><b>DO Simulator</b>: model WAN savings and Connected Cache placement before rollout</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="screenshots/command-palette.png" alt="Ctrl+K command palette open over the Command Center" width="50%"><br><b>Ctrl+K</b>: jump to any page, or send a question to 007</td>
+  </tr>
+</table>
 
 ---
 
