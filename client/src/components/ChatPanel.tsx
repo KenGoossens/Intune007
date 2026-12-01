@@ -16,6 +16,7 @@ import {
   AlertCircle,
   Wrench,
   X,
+  Paperclip,
 } from "lucide-react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -26,6 +27,7 @@ import { formatToolTitle } from "@intune-agent/shared";
 import { useAgentStream } from "../hooks/useAgentStream.ts";
 import { useNavigationStore } from "../stores/navigationStore.ts";
 import { getFollowUpSuggestions } from "../lib/followUpSuggestions.ts";
+import { importGpoFile, GPO_FILE_ACCEPT } from "../lib/gpoImport.ts";
 
 /** Shared markdown renderer with PowerShell-aware code highlighting. */
 const markdownComponents: Components = {
@@ -63,6 +65,8 @@ export default function ChatPanel({ onClose }: { onClose?: () => void }) {
   const [input, setInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [attachState, setAttachState] = useState<{ busy: boolean; note: string | null; error: boolean }>({ busy: false, note: null, error: false });
 
   const { messages, isStreaming, activeToolCall, clearChat, lastToolNames, streamSteps, streamingText, stepsByMessage } = useChatStore();
   const { sendMessage } = useAgentStream();
@@ -89,6 +93,30 @@ export default function ChatPanel({ onClose }: { onClose?: () => void }) {
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+
+  // GPO exports attached here are imported into Group Policy analytics; 007
+  // is then told which GPOs arrived so it can analyse them.
+  const handleAttach = async (file: File | undefined) => {
+    if (!file || isStreaming) return;
+    setAttachState({ busy: true, note: `Importing ${file.name} into Group Policy analytics…`, error: false });
+    try {
+      const results = await importGpoFile(file);
+      const ok = results.filter((r) => r.status === "imported");
+      const failed = results.filter((r) => r.status === "failed");
+      if (!ok.length) {
+        setAttachState({ busy: false, note: failed[0]?.error ?? "Nothing could be imported from that file.", error: true });
+        return;
+      }
+      setAttachState({ busy: false, note: null, error: false });
+      const names = ok.map((r) => `"${r.name}"`).join(", ");
+      const failNote = failed.length
+        ? ` These couldn't be imported: ${failed.map((r) => `"${r.name}" (${r.error})`).join("; ")}.`
+        : "";
+      sendMessage(`I attached the GPO export "${file.name}". It was imported into Group Policy analytics as ${names}.${failNote} Analyse it for migration to Settings Catalog.`);
+    } catch (err) {
+      setAttachState({ busy: false, note: err instanceof Error ? err.message : "Upload failed", error: true });
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -260,7 +288,35 @@ export default function ChatPanel({ onClose }: { onClose?: () => void }) {
         onSubmit={handleSubmit}
         className="px-4 py-3 border-t border-gray-800"
       >
+        {attachState.note && (
+          <p role="status" className={`mb-2 flex items-start gap-2 text-xs ${attachState.error ? "text-red-300" : "text-gray-400"}`}>
+            {attachState.busy && <Loader2 size={13} className="animate-spin shrink-0 mt-px" />}
+            <span className="flex-1">{attachState.note}</span>
+            {!attachState.busy && (
+              <button type="button" onClick={() => setAttachState({ busy: false, note: null, error: false })} aria-label="Dismiss" className="text-gray-500 hover:text-gray-300">
+                <X size={13} />
+              </button>
+            )}
+          </p>
+        )}
         <div className="flex gap-2">
+          <input
+            ref={fileRef}
+            type="file"
+            accept={GPO_FILE_ACCEPT}
+            className="hidden"
+            onChange={(e) => { void handleAttach(e.target.files?.[0]); e.target.value = ""; }}
+          />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={isStreaming || attachState.busy}
+            title="Attach a GPO export (XML report or ZIP)"
+            aria-label="Attach a GPO export"
+            className="p-2.5 rounded-xl border border-gray-700 text-gray-400 hover:text-gray-100 hover:border-gray-600 disabled:opacity-50 transition-colors"
+          >
+            {attachState.busy ? <Loader2 size={18} className="animate-spin" /> : <Paperclip size={18} />}
+          </button>
           <input
             ref={inputRef}
             value={input}

@@ -118,6 +118,42 @@ import { computeSecurityPosture } from "../routes/securityPosture.js";
 import { getAppHealthData } from "../routes/appHealth.js";
 import { checkAutopilotReadinessCore, ingestAutopilotCsv } from "../routes/autopilotReadiness.js";
 import { buildDeviceTimeline } from "../routes/deviceTimeline.js";
+import { listGpoReports, resolveReports, planMigration, createPolicyFromGpos } from "../gpoMigration/service.js";
+import type { MigrationPlan } from "../gpoMigration/convert.js";
+
+const GPO_STATUS_ORDER = { choose: 0, conflict: 1, blocked: 2, ready: 3, unsupported: 4 } as const;
+const GPO_STATUS_LABEL = { choose: "needs a choice", conflict: "conflict", blocked: "blocked", ready: "ready", unsupported: "not supported by Intune" } as const;
+
+/**
+ * Plan rows for the agent and the data panel. The model only sees the first
+ * rows, so a summary comes first and items that need the admin come next.
+ */
+function gpoPlanRows(plan: MigrationPlan, unknownRefs: string[] = []): Record<string, unknown>[] {
+  const s = plan.summary;
+  const label = (key: string | null, opts: { itemId: string; label: string }[] | null) =>
+    key ? opts?.find((o) => o.itemId === key)?.label ?? key : null;
+  const summary = {
+    gpo: [...new Set(plan.items.map((i) => i.gpoName))].join(", "),
+    setting: "SUMMARY",
+    status: "summary",
+    gpoValue: "",
+    intune: `${s.ready} ready to migrate, ${s.choose} need a choice, ${s.conflict} in conflict, ${s.blocked} blocked, ${s.unsupported} not supported by Intune`,
+    note: unknownRefs.length ? `Not found: ${unknownRefs.join(", ")}` : "Choices can be made one by one on the Policy Migration page",
+  };
+  const rows = [...plan.items]
+    .sort((a, b) => GPO_STATUS_ORDER[a.status] - GPO_STATUS_ORDER[b.status])
+    .map((i) => ({
+      gpo: i.gpoName,
+      setting: i.settingName,
+      status: GPO_STATUS_LABEL[i.status],
+      gpoValue: i.gpoValue,
+      intune: i.intuneValue ? `${i.intuneName ?? i.definitionId}: ${i.intuneValue}` : i.intuneName ?? "",
+      note: i.status === "choose"
+        ? `${i.reason}${i.suggestion ? `. Suggested: "${label(i.suggestion, i.options)}"` : ""}`
+        : i.reason ?? "",
+    }));
+  return [summary, ...rows];
+}
 
 export interface ToolResult {
   data: unknown[];
@@ -628,6 +664,70 @@ export async function executeTool(
         if (args.description) policyBody.description = args.description;
         const result = await createCompliancePolicy(policyBody);
         return { data: [result], totalCount: 1 };
+      }
+
+      // ─── GPO → Settings Catalog migration ──────────────────────
+
+      case "list_gpo_reports": {
+        const reports = await listGpoReports();
+        return {
+          data: reports.map((r) => ({
+            gpo: r.displayName,
+            supportedSettings: `${r.supportedSettingsCount} of ${r.totalSettingsCount}`,
+            readiness: r.migrationReadiness,
+            gpoLastModified: r.groupPolicyLastModifiedDateTime,
+            reportId: r.id,
+          })),
+          totalCount: reports.length,
+        };
+      }
+
+      case "analyze_gpo_migration": {
+        const refs = Array.isArray(args.gpos) ? (args.gpos as unknown[]).map(String) : [];
+        const { ids, unknown } = await resolveReports(refs);
+        if (!ids.length) {
+          return { data: [], error: `No imported GPO matches ${unknown.map((u) => `"${u}"`).join(", ") || "that"}. Use list_gpo_reports to see what's imported.` };
+        }
+        const plan = await planMigration(ids);
+        return { data: gpoPlanRows(plan, unknown), totalCount: plan.items.length };
+      }
+
+      case "migrate_gpo_to_settings_catalog": {
+        const refs = Array.isArray(args.gpos) ? (args.gpos as unknown[]).map(String) : [];
+        const { ids, unknown } = await resolveReports(refs);
+        if (!ids.length || unknown.length) {
+          return { data: [], error: `Unknown GPO: ${unknown.join(", ") || "none given"}. Use list_gpo_reports first.` };
+        }
+        // Decisions are derived from the plan, so only real plan items can be affected.
+        const preview = await planMigration(ids);
+        const exclude = new Set((Array.isArray(args.excludeSettings) ? args.excludeSettings as unknown[] : []).map((s) => String(s).toLowerCase()));
+        const decisions: Record<string, { include?: boolean; option?: string }> = {};
+        for (const item of preview.items) {
+          if (exclude.has(item.settingName.toLowerCase())) decisions[item.key] = { include: false };
+          else if (args.acceptSuggestions === true && item.status === "choose" && item.suggestion) decisions[item.key] = { option: item.suggestion };
+        }
+        try {
+          const result = await createPolicyFromGpos({
+            reportIds: ids,
+            decisions,
+            name: String(args.policyName ?? ""),
+            description: args.description ? String(args.description) : undefined,
+          });
+          const v = result.verification;
+          return {
+            data: [{
+              policyId: result.policyId,
+              policyName: result.name,
+              settingsWritten: result.settingCount,
+              verified: v.ok ? `All ${v.checked} values match the GPO` : `${v.missing.length} values missing and ${v.unexpected.length} unexpected after read-back`,
+              notMigrated: `${result.plan.choose} need a choice, ${result.plan.blocked} blocked, ${result.plan.unsupported} unsupported`,
+              assigned: "No — assign it with assign_policy (policyType settingsCatalog) when the user is ready",
+            }],
+            totalCount: 1,
+          };
+        } catch (err) {
+          return { data: [], error: err instanceof Error ? err.message : String(err) };
+        }
       }
 
       case "create_asr_policy": {

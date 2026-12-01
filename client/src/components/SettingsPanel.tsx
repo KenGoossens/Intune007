@@ -14,6 +14,7 @@ const PANEL_INFO: { id: string; label: string; category: string }[] = [
   { id: "policies", label: "Policies", category: "Operations" },
   { id: "policyBuilder", label: "Policy Builder", category: "Operations" },
   { id: "policyDiff", label: "Policy Diff", category: "Operations" },
+  { id: "gpoMigration", label: "Policy Migration", category: "Operations" },
   { id: "remediation", label: "Remediation", category: "Operations" },
   { id: "troubleshooter", label: "Troubleshooter", category: "Operations" },
   // Insights
