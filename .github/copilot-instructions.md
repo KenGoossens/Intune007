@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Intune007 is an AI-powered Microsoft Intune management platform. It uses a conversational AI agent with 100 tools to manage Intune via the Microsoft Graph API. The codebase is a TypeScript monorepo with three npm workspaces: `shared`, `server`, and `client`.
+Intune007 is an AI-powered Microsoft Intune management platform. It uses a conversational AI agent with 103 tools to manage Intune via the Microsoft Graph API. The codebase is a TypeScript monorepo with three npm workspaces: `shared`, `server`, and `client`.
 
 ## Tech Stack
 
@@ -29,8 +29,8 @@ Intune007 is an AI-powered Microsoft Intune management platform. It uses a conve
 | File | Purpose |
 |------|---------|
 | `server/src/agent/agent.ts` | Agent loop with system prompt, RAG injection, learning context, 10-iteration max, 3-min timeout |
-| `server/src/agent/executor.ts` | 100-tool dispatcher with confirmation gate, OData sanitization, audit logging |
-| `server/src/agent/tools.ts` | OpenAI function-calling tool definitions (all 100) |
+| `server/src/agent/executor.ts` | 103-tool dispatcher with confirmation gate, OData sanitization, audit logging |
+| `server/src/agent/tools.ts` | OpenAI function-calling tool definitions (all 103) |
 | `server/src/security.ts` | OWASP security: OData sanitization, prompt injection defense, confirmation tokens, audit log, tool policy |
 | `server/src/config.ts` | Environment validation (dotenv) |
 | `server/src/graph/client.ts` | Returns the Graph client for the active tenant |
@@ -39,7 +39,11 @@ Intune007 is an AI-powered Microsoft Intune management platform. It uses a conve
 | `server/src/remediation/scriptValidator.ts` | PowerShell quality pipeline: AST validation + Pester tests |
 | `server/src/remediation/deployer.ts` | Deploys scripts to Intune with validation gate and configurable signing |
 | `server/docs/SCRIPT_QUALITY_PIPELINE.md` | Full documentation of the 6-layer script quality pipeline |
-| `client/src/App.tsx` | Main layout — nav sidebar, panel routing, settings gear |
+| `client/src/App.tsx` | Picks the shell from `settingsStore.uiMode`: Night Ops (default) or classic; sets `<html data-ui>` for the palette |
+| `client/src/components/nightops/` | Night Ops shell: grouped sidebar (`nav.ts`), Command Center, Alerts triage, 007 Agent workspace, Device dossier, Ctrl+K palette |
+| `client/src/components/ClassicShell.tsx` | Classic layout: nav sidebar, panel routing, settings gear |
+| `client/src/lib/panels.tsx` | Panel registry (`PanelId`, `renderPanel`) shared by both shells |
+| `server/src/gpoMigration/` | GPO → Settings Catalog: `convert.ts` (pure conversion rules), `gpoFile.ts` (GPMC XML / Backup-GPO zip reader), `service.ts` (Group Policy analytics, create + verify) |
 | `client/src/hooks/useAgentStream.ts` | Chat hook — sends messages, receives results, auto-navigates panels, sends disabledTools |
 | `client/src/stores/settingsStore.ts` | Per-panel visibility toggles (persisted to localStorage) |
 | `client/src/stores/navigationStore.ts` | Cross-panel navigation with context |
@@ -110,6 +114,7 @@ PowerShell remediation scripts pass through 6 layers before reaching Intune:
 - MAA properties (12 specific ones) cause compliance policy deploy failures — must be stripped
 - `@odata.type` cannot be in `$select` — it's a system annotation returned automatically
 - When adding a new tool: add to `tools.ts`, `executor.ts` switch, `TOOL_TO_PANEL_TYPE` in shared/types.ts, `PANEL_TO_TOOLS`, and `TOOL_PANEL_MAP` in useAgentStream.ts
+- When adding a new panel: add its id to `PanelId` + `renderPanel` in `client/src/lib/panels.tsx`, the Night Ops nav in `nightops/nav.ts`, and the classic nav in `ClassicShell.tsx`. Style with the gray scale so both UI modes pick up their palette.
 - After changing shared/src/types.ts, rebuild shared: `npm -w shared run build`
 
 ## Brand

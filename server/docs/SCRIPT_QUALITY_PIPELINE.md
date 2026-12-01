@@ -191,5 +191,6 @@ User asks → Agent generates → Security scan → AST validation → Pester te
    Pester tests validate structure only.
 3. **Pester dependency** — Layer 3 requires Pester v5+ installed on the server.
    Without it, only AST validation runs.
-4. **PowerShell dependency** — Layers 2-3 require `powershell.exe` on the server.
-   On Linux servers, use `pwsh` (PowerShell Core).
+4. **PowerShell dependency** — Layers 2-3 call `powershell.exe` by name (`scriptValidator.ts`).
+   On a server without it, such as Linux with only `pwsh`, both layers are skipped with a warning.
+   Only the regex scan and the approval gate apply there.

@@ -1,6 +1,6 @@
 # Intune007 — License to Manage!
 
-**AI-powered Microsoft Intune management platform** with a conversational agent, 100 tools, 25 interactive UI panels, ConfigMgr co-management, a Delivery Optimization simulator, RAG-powered documentation search, 24/7 CVE vulnerability monitoring, OWASP-hardened security with destructive action confirmation gates, and full Microsoft Graph API integration.
+**AI-powered Microsoft Intune management platform** with a conversational agent, 103 tools, 26 interactive UI panels in two interfaces (the new **Night Ops** UI and the classic layout), GPO to Settings Catalog migration, ConfigMgr co-management, a Delivery Optimization simulator, RAG-powered documentation search, 24/7 CVE vulnerability monitoring, OWASP-hardened security with destructive action confirmation gates, and full Microsoft Graph API integration.
 
 ---
 
@@ -34,14 +34,14 @@
 
 ## Overview
 
-Intune007 is a full-stack application that connects to Microsoft Intune via the Microsoft Graph API. IT administrators interact through either a **conversational AI agent** (right-docked chat panel) or **25 dedicated dashboard panels** — all fully interactive and interconnected. The agent is powered by comprehensive Intune domain knowledge and RAG-based documentation search from learn.microsoft.com.
+Intune007 is a full-stack application that connects to Microsoft Intune via the Microsoft Graph API. IT administrators interact through either a **conversational AI agent** (right-docked chat panel) or **26 dedicated dashboard panels**, all fully interactive and interconnected. Two interfaces are available: **Night Ops** (the default: grouped sidebar, Command Center home page, Ctrl+K command palette) and the **classic** layout, switchable under Settings → Appearance. The agent is powered by comprehensive Intune domain knowledge and RAG-based documentation search from learn.microsoft.com.
 
 **Key stats:**
-- 100 agent tools (device management, compliance, apps, security, Autopilot, remediation, CVE monitoring, ASR policies, ConfigMgr co-management and site operations, Delivery Optimization simulation, multi-tenant switching)
-- 25 UI panels with cross-panel navigation, drill-down, and auto-execution
-- 31 API routes
+- 103 agent tools (device management, compliance, apps, security, Autopilot, remediation, CVE monitoring, ASR policies, ConfigMgr co-management and site operations, Delivery Optimization simulation, multi-tenant switching, GPO to Settings Catalog migration)
+- 26 UI panels with cross-panel navigation, drill-down, and auto-execution, plus the Night Ops Command Center and 007 Agent workspace
+- 32 API routes
 - 12 SQLite databases (analytics, baselines, configmgr, cve, devices, docs, history, learning, memory, simulations, tasks, tenants)
-- 158 TypeScript source files
+- 177 TypeScript source files
 - ConfigMgr co-management: hybrid device visibility, collections, deployments, client actions, CMPivot
 - Delivery Optimization simulator: model bandwidth/peer-caching impact before rolling out content policies
 - AI chat follow-up suggestions: contextual next-question chips after each agent response
@@ -64,9 +64,9 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 │  Tailwind    │◀────│  │  Agent   │  │  Alert    │  │   Task      │  │
 │  Zustand     │     │  │  Loop    │  │ Scheduler │  │  Scheduler  │  │     ┌───────────────────┐
 │              │     │  └────┬─────┘  └───────────┘  └─────────────┘  │────▶│  Azure OpenAI     │
-│  25 Panels   │     │       │                                         │     └───────────────────┘
+│  26 Panels   │     │       │                                         │     └───────────────────┘
 │  + Agent Chat│     │  ┌────▼─────┐  ┌───────────┐  ┌─────────────┐  │
-│              │     │  │100 Tools │  │  SQLite   │  │  Learning   │  │     ┌───────────────────┐
+│              │     │  │103 Tools │  │  SQLite   │  │  Learning   │  │     ┌───────────────────┐
 │              │     │  └──────────┘  │  (12 DBs) │  │  Engine     │  │     │  SQLite (local)   │
 └──────────────┘     └─────────────────┴───────────┴──┴─────────────┴──┘     │  12 DBs: analytics,│
                                                                              │  baselines,       │
@@ -84,7 +84,7 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 | **Client** | React 18, Vite, Tailwind CSS, Zustand (with localStorage persistence) |
 | **Server** | Express, TypeScript (tsx watch), Azure OpenAI SDK, better-sqlite3 |
 | **Shared** | TypeScript types, tool title mappings (npm workspace) |
-| **AI** | Azure OpenAI (`gpt-5.3-chat`, or GPT-4o+), function calling with 100 tools |
+| **AI** | Azure OpenAI (`gpt-5.3-chat`, or GPT-4o+), function calling with 103 tools |
 | **Data** | Microsoft Graph API (beta), ConfigMgr AdminService, 12 SQLite databases (auto-created) |
 | **Security** | Helmet, express-rate-limit, OData sanitization, prompt injection defense, PowerShell script scanning, destructive action confirmation gate, structured audit logging, server-side tool policy |
 | **RAG** | Documentation search: 45+ learn.microsoft.com pages indexed with Azure OpenAI embeddings |
@@ -94,6 +94,22 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 ---
 
 ## Features
+
+### Night Ops Interface (default)
+
+Night Ops is the default UI. You can switch back to the classic layout under **Settings → Appearance → New interface (Night Ops)**. Every panel works in both modes. Night Ops applies its own palette and typography, and adds these:
+
+| Feature | Description |
+|---|---|
+| **Grouped sidebar** | Pages grouped by task: Overview, Devices, Policy, Security, Insights, Operations. Groups collapse, and per-panel visibility settings still apply. |
+| **Command Center** | Home page. A briefing built from the top open alert, a fleet readiness score (compliance, encryption, sync freshness), KPI tiles with sparklines, a 7/30/90-day compliance trend, a priority queue, platform mix, scheduled tasks, and CVE exposure. |
+| **Alerts triage** | Severity-filtered alert list with a detail pane: affected items, CSV export, acknowledge/dismiss, **Ask 007 to investigate**, and **Draft a remediation**. |
+| **007 Agent workspace** | Full-page chat with tenant context, recent results, and suggested questions. |
+| **Device dossier** | Replaces the Device Card. Find-as-you-type by device name, serial number, or user, served from the device cache with no Graph calls. Recently viewed devices are listed. The header shows a health ring that averages only the signals Graph returned. Includes device actions (Restart asks for confirmation) and sections that load independently and show their own errors: security checklist, hardware and storage, enrollment, apps, compliance, configuration profiles, timeline, network and identity. |
+| **Ctrl+K command palette** | Jump to any page, or send a question to 007. |
+| **Ctrl+J agent side panel** | A resizable 007 side panel on any page. It opens automatically when a drill link sends 007 a query. |
+
+The panel tables below use the classic layout's grouping.
 
 ### Core
 
@@ -112,6 +128,7 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 | **Policies** | Policy Analyzer with health score (0-100), clickable severity filtering (Critical/Warning/Info/Good), affected items drill-down, action buttons (Remediate, Build Policy, Troubleshoot, View Posture). Stats link to their respective panels. |
 | **Policy Builder** | Describe a policy in plain English → AI generates valid Intune policy JSON with 8 security benchmark overlays (CIS L1/L2, NIST, ISO 27001, HIPAA, Essential Eight, Zero Trust, STIG). Deploy to Intune with one click. |
 | **Policy Diff** | Compare two policy configurations side-by-side. |
+| **Policy Migration** | Move Group Policy Objects into **Settings Catalog** policies, using Intune's Group Policy analytics mapping as the source of truth. Choose GPOs already in Group Policy analytics, or upload GPMC XML reports (`Get-GPOReport`, including `-All` files) or zipped `Backup-GPO` folders. Each setting is classed as **Ready**, **Needs a choice** (the admin picks the Intune option, sometimes with a suggestion), **Conflict** (GPOs disagree), **Can't migrate exactly**, or **Not in Intune** (including firewall rules and AppLocker, which belong in Endpoint security). Review with filters and CSV export. The policy is created **unassigned**, then read back and checked value by value against the GPO. |
 | **Remediation** | AI-generated PowerShell Proactive Remediation scripts (detection + remediation). Quick templates for common fixes. Deploy to Intune directly. Scripts scanned for 16 dangerous patterns before deployment. **Existing scripts: expand to view code, inline editing with live save back to Intune, delete from Intune with confirmation.** |
 | **Troubleshooter** | 7-step automated diagnostic with SSE streaming: resolve device → compliance → config profiles → app installs → group membership → sync status → AI root cause analysis. Auto-executes when navigated to with a device name. |
 | **Logs** | Intune audit logs, Azure AD sign-in logs, directory audit logs with filtering and export. |
@@ -138,7 +155,7 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 
 | Capability | Details |
 |---|---|
-| **100 Function-calling tools** | Full Intune management: devices, apps, policies, groups, security, Autopilot, remediation, reporting, ConfigMgr co-management, Delivery Optimization simulation |
+| **103 Function-calling tools** | Full Intune management: devices, apps, policies, groups, security, Autopilot, remediation, reporting, GPO migration, ConfigMgr co-management, Delivery Optimization simulation |
 | **RAG documentation search** | 45+ learn.microsoft.com pages indexed with embeddings, relevant docs injected into agent context per query |
 | **Deep Intune expertise** | 120+ lines of domain knowledge covering 15 areas: licensing, enrollment, compliance, Autopilot, Conditional Access, troubleshooting, Graph API, error codes |
 | **Auto-panel navigation** | When agent calls a tool with a visual panel (timeline, troubleshooter, device card, etc.), the UI auto-navigates to show both text AND visual output |
@@ -149,6 +166,7 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 | **App management** | Search/fix/refresh app icons (7 sources with PNG conversion via sharp), remove apps (assignments cleared first), bulk rename apps (find-and-replace across all app names), scan for missing icons |
 | **Sync-then-reboot** | Restart command sends a sync first so the device picks up the reboot immediately |
 | **Follow-up suggestions** | After each agent response, contextual next-question chips are suggested so admins can drill deeper without typing |
+| **GPO export attachments** | Attach GPO exports (XML or zipped `Backup-GPO`) in the chat with the paperclip, and ask 007 to analyze or migrate them. Creating the policy goes through the confirmation gate. Suggested options are used only when you explicitly accept them. |
 | **Multi-tenant** | Connect additional tenants through admin consent from the sidebar tenant switcher. Ask about a tenant by name ("devices in Contoso") and the agent switches to it automatically. See [Multi-Tenant Setup](#multi-tenant-setup). |
 
 ---
@@ -187,7 +205,7 @@ Add these **Application** permissions and grant admin consent:
 |---|---|---|
 | `DeviceManagementManagedDevices.ReadWrite.All` | Application | Device queries, actions (sync, restart, lock), diagnostic logs |
 | `DeviceManagementManagedDevices.PrivilegedOperations.All` | Application | Destructive actions: retire, wipe |
-| `DeviceManagementConfiguration.ReadWrite.All` | Application | Compliance policies, config profiles, Proactive Remediations, update rings |
+| `DeviceManagementConfiguration.ReadWrite.All` | Application | Compliance policies, config profiles, Settings Catalog (ASR, GPO migration), Group Policy analytics, Proactive Remediations, update rings |
 | `DeviceManagementApps.ReadWrite.All` | Application | Mobile apps, app icons, assignments, install status |
 | `DeviceManagementServiceConfig.ReadWrite.All` | Application | Autopilot devices, profiles, hardware hash import, enrollment |
 | `DeviceManagementRBAC.Read.All` | Application | Role-based access control |
@@ -337,18 +355,25 @@ Intune007/
 │   └── src/functions/ingestHardwareHash.ts
 ├── client/                         # React frontend
 │   └── src/
-│       ├── App.tsx                 # Layout: left nav + panels + right-docked agent
-│       ├── components/             # 37 UI components (28 panels)
-│       │   ├── ChatPanel.tsx       # AI agent chat with thumbs up/down feedback
+│       ├── App.tsx                 # Picks the shell (Night Ops or classic) from Settings
+│       ├── components/             # 49 UI components (29 panels)
+│       │   ├── nightops/           # Night Ops shell: sidebar, Command Center, Alerts triage,
+│       │   │                       #   007 Agent workspace, Device dossier, Ctrl+K palette
+│       │   ├── ClassicShell.tsx    # Classic layout: left nav + panels + right-docked agent
+│       │   ├── ChatPanel.tsx       # AI agent chat with thumbs up/down feedback + GPO attachments
 │       │   ├── DataPanel.tsx       # Interactive query result cards
-│       │   ├── DeviceCardPanel.tsx # Rich device card with action bar
+│       │   ├── DeviceCardPanel.tsx # Rich device card with action bar (classic)
+│       │   ├── GpoMigrationPanel.tsx # GPO → Settings Catalog: choose/upload, review, create, verify
 │       │   ├── DrillLinks.tsx      # 8 reusable cross-panel navigation links
-│       │   ├── SettingsPanel.tsx   # Per-panel toggle settings with persist
+│       │   ├── SettingsPanel.tsx   # Appearance (UI mode) + per-panel toggle settings
 │       │   ├── GenericTable.tsx    # Smart table: auto-detects clickable data types
 │       │   ├── TenantSwitcher.tsx  # Connect, rename, switch, and disconnect tenants
-│       │   └── ...30 more components
+│       │   └── ...more panels and components
 │       ├── hooks/useAgentStream.ts
-│       ├── lib/followUpSuggestions.ts # Contextual next-question chips after agent replies
+│       ├── lib/
+│       │   ├── panels.tsx          # Panel registry shared by both shells
+│       │   ├── deviceActions.ts    # Shared device action hook (Sync, Restart, Troubleshoot, ...)
+│       │   └── followUpSuggestions.ts # Contextual next-question chips after agent replies
 │       └── stores/                 # Zustand state (chatStore, navigationStore, configMgrStore, doSimulatorStore, ...)
 ├── server/                         # Express backend
 │   └── src/
@@ -356,7 +381,7 @@ Intune007/
 │       ├── security.ts             # OWASP security: sanitization, validation, scanning, confirmation gate, audit log
 │       ├── agent/
 │       │   ├── agent.ts            # Agent loop with tool name confidentiality, 3-min timeout
-│       │   ├── executor.ts         # 100-tool dispatcher with confirmation gate + audit logging
+│       │   ├── executor.ts         # 103-tool dispatcher with confirmation gate + audit logging
 │       │   ├── tools.ts            # Tool definitions
 │       │   ├── memory.ts           # Persistent agent memory (SQLite)
 │       │   └── learningEngine.ts   # Self-improving learning loop (SQLite)
@@ -367,15 +392,16 @@ Intune007/
 │       ├── autopilot/              # Onboarding, remediation, hash collection
 │       ├── configmgr/              # ConfigMgr AdminService client, co-management, connection store
 │       ├── doSimulator/            # Delivery Optimization simulation engine, tenant analyzer, profile builder
+│       ├── gpoMigration/           # GPO → Settings Catalog: conversion engine, GPO file reader, Graph service
 │       ├── tenants/                # Connected-tenant store (tenants.db)
-│       ├── routes/                 # 31 Express API routes
+│       ├── routes/                 # 32 Express API routes
 │       └── ...engines (analytics, alerts, forecast, baselines, troubleshooter, etc.)
 └── shared/                         # Shared TypeScript types + tool title maps
 ```
 
 ---
 
-## Agent Tools Reference (100 tools)
+## Agent Tools Reference (103 tools)
 
 ### Devices (6)
 Managed devices, device details, device card (50+ fields), device timeline, threat summary, risk scores
@@ -437,9 +463,12 @@ Device count, collection membership for one or more devices, add a device to a c
 ### Delivery Optimization Simulator (5)
 Create simulation, list saved simulations, analyze a simulation, analyze the current tenant for DO readiness, generate an Intune DO profile from a run
 
+### GPO Migration (3)
+List GPOs in Group Policy analytics, analyze a GPO migration (per-setting plan), migrate GPOs to an unassigned Settings Catalog policy (requires a confirmation token)
+
 ---
 
-## API Endpoints (31 routes)
+## API Endpoints (32 routes)
 
 | Method | Path | Description |
 |---|---|---|
@@ -456,6 +485,7 @@ Create simulation, list saved simulations, analyze a simulation, analyze the cur
 | POST | `/api/autopilot-readiness/ingest-csv` | CSV bulk import |
 | GET | `/api/baselines` | Configuration baselines |
 | GET | `/api/device-card/:deviceId` | Rich device card |
+| GET | `/api/device-card/find?q=` | Find-as-you-type device search from the local device cache (no Graph calls) |
 | POST | `/api/device-timeline` | Device lifecycle timeline |
 | POST | `/api/forecast` | Compliance forecast |
 | GET | `/api/insights` | AI insights |
@@ -515,6 +545,10 @@ Create simulation, list saved simulations, analyze a simulation, analyze the cur
 | POST | `/api/do-simulator/prefill` | Prefill simulator inputs from tenant data |
 | POST | `/api/do-simulator/:id/profiles` | Generate DO profile for a run |
 | POST | `/api/do-simulator/csv/sites` | Import sites from CSV |
+| GET | `/api/gpo-migration/reports` | GPOs in Intune Group Policy analytics |
+| POST | `/api/gpo-migration/plan` | Plan a GPO → Settings Catalog migration (per-setting status) |
+| POST | `/api/gpo-migration/create` | Create the unassigned Settings Catalog policy and verify it by read-back |
+| POST | `/api/gpo-migration/import` | Upload GPO exports (XML or zipped `Backup-GPO`, 21 MB limit) into Group Policy analytics |
 
 ---
 
@@ -537,7 +571,14 @@ Create simulation, list saved simulations, analyze a simulation, analyze the cur
 
 ### Destructive Action Confirmation Gate
 
-Destructive tools (`wipe_device`, `retire_device`, `deploy_remediation_script`, `create_compliance_policy`, `assign_policy`, `update_conditional_access_policy`, `deploy_hash_collector`, `remove_app`, `bulk_rename_apps`) are protected by a **server-side two-step confirmation flow**:
+16 destructive tools are protected by a **server-side two-step confirmation flow**:
+
+- **Devices:** `wipe_device`, `retire_device`
+- **Policies:** `create_compliance_policy`, `create_asr_policy`, `assign_policy`, `update_conditional_access_policy`, `migrate_gpo_to_settings_catalog`
+- **Scripts and apps:** `deploy_remediation_script`, `deploy_hash_collector`, `remove_app`, `bulk_rename_apps`
+- **ConfigMgr:** `trigger_configmgr_client_action`, `run_cmpivot_query`, `add_configmgr_collection_member`, `import_configmgr_machine_entry`, `install_configmgr_client`
+
+The flow works like this:
 
 1. **Step 1:** Agent calls the tool → server generates a cryptographic confirmation token (valid 5 minutes, single-use)
 2. **Step 2:** Agent must call the tool again with the `confirmationToken` parameter → server validates and executes
@@ -563,7 +604,7 @@ Server policy overrides client settings — disabled tools cannot be re-enabled 
 
 ### Per-Panel Settings
 
-The Settings panel allows toggling individual panels on/off. When a panel is disabled:
+The Settings panel has an **Appearance** switch (Night Ops or classic) and per-panel toggles. When a panel is disabled:
 - It is hidden from the navigation sidebar
 - Its associated tools are blocked from the AI agent (the model literally cannot see or call them)
 - Preferences persist in localStorage across sessions
@@ -705,6 +746,8 @@ All icons are auto-converted to **128×128 PNG** via sharp before uploading to I
 | Battery showing wrong % | Stale snapshot from last check-in — hidden when charge cycles = 0 |
 | Icon upload "invalid format" | Icons are auto-converted to PNG via sharp — check sharp installation |
 | Device restart not working | `rebootNow` is queued — the sync-then-reboot pattern forces immediate check-in |
+| GPO upload fails on the Policy Migration page | Uploading into Group Policy analytics uses calls Microsoft doesn't clearly document. If it fails, import the GPO export into Group Policy analytics in the Intune admin center. It then shows up in the tool. |
+| Want the old layout back | Settings → Appearance → turn off **New interface (Night Ops)** |
 
 ---
 

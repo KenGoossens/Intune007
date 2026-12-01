@@ -173,8 +173,8 @@ The top-3 chunks are formatted by `buildDocContext()` and appended to the system
 ## Caching & Re-indexing
 
 - **7-day cache:** `indexDocs()` skips re-indexing if the database was indexed within the last 7 days and has chunks
-- **Manual trigger:** `POST /api/docs/index` forces a full re-index (clears all existing chunks first)
-- **No automatic indexing on startup:** The index must be triggered via the API or builds incrementally as needed
+- **Manual trigger:** `POST /api/docs/index` runs `indexDocs()`. The 7-day check still applies, so the call returns the existing chunk count without re-scraping if the index is less than 7 days old. Otherwise it clears all existing chunks and re-indexes all pages.
+- **No automatic indexing:** Nothing indexes on startup or in the background. `POST /api/docs/index` is the only trigger. Until it has run, `searchDocs()` returns no results and the agent answers without doc context.
 
 ## Configuration
 
