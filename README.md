@@ -169,8 +169,10 @@ Intune007 is a full-stack application that connects to Microsoft Intune via the 
 ### 1. Azure OpenAI Resource
 
 1. Create an Azure OpenAI resource in the Azure portal
-2. Deploy a model (e.g., `gpt-5.3-chat` — used in this deployment — or `gpt-4o`)
-3. Note the **endpoint**, **API key**, and **deployment name**
+2. In **Azure AI Foundry**, open the resource and deploy a chat model (e.g. `gpt-4o` or a newer GPT model). When you deploy it, you give the deployment a **name**.
+3. Note the **endpoint**, **API key**, and **deployment name**. All three must come from the same resource.
+
+> **Deployment name ≠ model name.** The app calls the model by the deployment's name, as shown in the **Name** column under **Deployments**. If you named the deployment `my-chat`, set `AZURE_OPENAI_DEPLOYMENT=my-chat`, not the model name. Don't copy a deployment name from someone else's setup unless your resource has a deployment with that exact name.
 
 ### 2. App Registration (Entra ID)
 
@@ -245,7 +247,7 @@ cp server/.env.example server/.env
 # Azure OpenAI
 AZURE_OPENAI_API_KEY=your-api-key
 AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
-AZURE_OPENAI_DEPLOYMENT=gpt-4o
+AZURE_OPENAI_DEPLOYMENT=gpt-4o   # your deployment's Name (Foundry → Deployments), not the model name
 AZURE_OPENAI_API_VERSION=2024-10-01-preview
 
 # Azure AD / Microsoft Graph (primary tenant)
@@ -697,6 +699,9 @@ All icons are auto-converted to **128×128 PNG** via sharp before uploading to I
 | Issue | Solution |
 |---|---|
 | `Failed to resolve entry for package "@intune-agent/shared"` | The shared package hasn't been built. Run `npm -w shared run build` (or `npm run build`), then restart `npm run dev` |
+| `404 The API deployment for this resource does not exist` (DeploymentNotFound) | The resource in `AZURE_OPENAI_ENDPOINT` has no deployment named `AZURE_OPENAI_DEPLOYMENT`. Open that resource in Azure AI Foundry → **Deployments**, deploy a chat model if the list is empty, and copy its exact **Name** into `.env`. A new deployment can take a few minutes to become available. Restart the server afterwards |
+| `401 Access denied due to invalid subscription key or wrong API endpoint` | `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_ENDPOINT` come from different resources. Copy both from the same resource (**Keys and Endpoint**) |
+| Changes to `server/.env` have no effect | Restart `npm run dev`, and make sure the old server has stopped (port 3001 is free). Variables already set in your shell or system environment take precedence over `.env`, so remove any `AZURE_*` ones you set there |
 | `tsx watch` hangs on startup | Large `node_modules` causes file watcher stall — use `tsx` without `watch` instead |
 | `temperature` not supported | Some models (gpt-5.3-chat) don't support it — remove from config |
 | `max_tokens` error | Use `max_completion_tokens` instead |
